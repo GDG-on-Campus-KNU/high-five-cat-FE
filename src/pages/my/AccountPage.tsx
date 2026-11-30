@@ -9,13 +9,11 @@ import {
   queryPermissions,
   requestCamera,
   requestLocation,
-  requestNotification,
   type PermissionResult,
   type PermissionResults,
 } from '../../permissions'
 
 const ITEMS: { key: keyof PermissionResults; title: string; desc: string; request: () => Promise<PermissionResult> }[] = [
-  { key: 'notification', title: '알림 권한', desc: '새로운 동물 목격 소식과 중요 안내', request: requestNotification },
   { key: 'camera', title: '카메라 권한', desc: '동물 사진 촬영 및 AI 판별에 사용', request: requestCamera },
   { key: 'location', title: '위치 권한', desc: '캠퍼스 지도와 동물 기록 위치 확인', request: requestLocation },
 ]

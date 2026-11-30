@@ -25,15 +25,6 @@ export function MyBackground() {
   )
 }
 
-/** 2.6 알림 · 알림 설정: 오른쪽 아래에서 올라오는 꼬리 */
-export function NoticeBackground() {
-  return (
-    <svg className="auth-bg" width="402" height="874" aria-hidden>
-      <path d="M 480 330 C 330 470 260 640 300 920" fill="none" stroke="var(--sub1)" strokeWidth="190" />
-    </svg>
-  )
-}
-
 /** 2.7 GPS 범위 안내: 오른쪽 가장자리를 따라 내려가는 꼬리 */
 export function GpsBackground() {
   return (

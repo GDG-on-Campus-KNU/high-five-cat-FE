@@ -15,8 +15,7 @@ export default function MyPage() {
 
   const menus = [
     { title: '내 촬영 기록', desc: '촬영일별 사진 보기', to: '/timeline' },
-    { title: '내 발견 개체', desc: '네이밍 개체 / 발견 개체', to: '/dex?filter=found' },
-    { title: '관심 개체 관리', desc: '알림 받을 동물 선택', to: '/my/interests' },
+    { title: '내 발견 개체', desc: '내가 만난 동물 친구', to: '/dex?filter=found' },
     { title: '계정 및 권한', desc: '로그아웃 / 권한 안내', to: '/my/account' },
   ]
 
@@ -32,7 +31,7 @@ export default function MyPage() {
           </div>
         </div>
 
-        <dl className="stat-card">
+        <dl className="stat-card two">
           <div>
             <dt className="t-body">촬영</dt>
             <dd>{stats ? `${stats.shots} 회` : '-'}</dd>
@@ -40,10 +39,6 @@ export default function MyPage() {
           <div>
             <dt className="t-body">발견</dt>
             <dd>{stats ? `${stats.found} 마리` : '-'}</dd>
-          </div>
-          <div>
-            <dt className="t-body">네이밍</dt>
-            <dd>{stats ? `${stats.named} 마리` : '-'}</dd>
           </div>
         </dl>
 

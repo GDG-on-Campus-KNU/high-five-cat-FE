@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import bell from '../assets/icons/bell.svg'
 import loc from '../assets/icons/map-pin-area.svg'
 import backIcon from '../assets/icons/back.svg'
 import pinIcon from '../assets/icons/sighting-pin.svg'
@@ -91,7 +90,6 @@ export default function HomeMapPage() {
       <PageHeader
         title="캠퍼스 지도"
         left={<IconButton icon={loc} label="내 위치" onClick={onMyLocation} />}
-        right={<IconButton icon={bell} label="알림" onClick={() => navigate('/notifications')} />}
       />
 
       {banner &&

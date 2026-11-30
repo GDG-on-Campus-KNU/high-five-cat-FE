@@ -7,23 +7,21 @@ import PageHeader from '../../components/PageHeader'
 import TimelineButton from '../../components/TimelineButton'
 import { useLoad } from '../../hooks/useLoad'
 
-export type DexFilter = 'all' | 'named' | 'found' | 'unfound'
+export type DexFilter = 'all' | 'found' | 'unfound'
 
 const FILTERS: { id: DexFilter; label: string; match: (a: DexAnimal) => boolean }[] = [
   { id: 'all', label: '캠퍼스 동물', match: () => true },
-  { id: 'named', label: '네이밍 개체', match: (a) => a.namedByMe },
   { id: 'found', label: '발견 개체', match: (a) => a.discovered },
   { id: 'unfound', label: '미발견 개체', match: (a) => !a.discovered },
 ]
 
 const EMPTY: Record<DexFilter, string> = {
   all: '아직 도감에 등록된 동물이 없어요',
-  named: '내가 이름을 지어 준 친구가 아직 없어요',
   found: '아직 발견한 친구가 없어요',
   unfound: '캠퍼스의 친구를 모두 발견했어요!',
 }
 
-/** 2.3 동물 도감 (캠퍼스 동물 / 네이밍 / 발견 / 미발견). ?filter= 로 바로 열 수 있음 */
+/** 2.3 동물 도감 (캠퍼스 동물 / 발견 / 미발견). ?filter= 로 바로 열 수 있음 */
 export default function DexPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()

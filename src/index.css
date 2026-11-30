@@ -518,6 +518,7 @@ h1, h2, h3, p { margin: 0; }
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid rgb(255 255 255 / .8);
 }
+.stat-card.two { grid-template-columns: repeat(2, 1fr); }
 .stat-card dd { margin: 12px 0 0; font-size: 20px; font-weight: 700; white-space: nowrap; }
 
 /* 화면 오른쪽 아래에 떠 있는 사진 타임라인 버튼 */
@@ -642,12 +643,6 @@ h1, h2, h3, p { margin: 0; }
 .logout-btn, .logout-cancel { width: 100%; max-width: 354px; height: 56px; border-radius: 16px; cursor: pointer; }
 .logout-btn { border: 1px solid rgb(255 255 255 / .35); background: rgb(232 129 124 / .8); color: var(--sub3); }
 .logout-btn:active { background: var(--danger); }
-
-/* ===== 2.6 알림 ===== */
-.gear-btn { color: var(--sub3); }
-.gear-btn:active { color: var(--point); }
-.noti-list { margin-top: 24px; }
-.noti-dot { width: 16px; height: 16px; border-radius: 50%; background: currentColor; margin: 0 6px 0 4px; }
 
 /* ===== 2.7 GPS 범위 안내 ===== */
 .failed.gps { padding-top: 96px; }

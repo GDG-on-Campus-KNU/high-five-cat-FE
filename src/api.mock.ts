@@ -10,14 +10,10 @@ import {
   type AnimalDetail,
   type AnimalPhoto,
   type AnimalSummary,
-  type AppNotification,
   type DexAnimal,
-  type InterestAnimal,
   type MapResponse,
   type MapZone,
   type MyStats,
-  type NewAnimalInput,
-  type NotificationSettings,
   type RankingEntry,
   type RankingKind,
   type Recognition,
@@ -152,25 +148,15 @@ const BASE_ANIMALS: MockAnimal[] = [
   { id: 8, name: '뭉치', species: '고양이', firstFinder: 'birdwatch', trait: '털이 북슬북슬해요', firstFoundAt: Date.parse('2026-11-25T11:00:00+09:00'), zoneName: '정문 일대', sightingCount: 2 },
 ]
 
-/** 내 기록 (발견·이름 지은 개체, 촬영 수) + 내가 새로 등록한 개체. 새로고침해도 유지 */
+/** 내 기록 (발견한 개체, 촬영 수). 새로고침해도 유지 */
 interface MeState {
   found: number[]
-  named: number[]
   shots: number
-  interests: number[]
-  readNoti: number[]
-  settings: NotificationSettings
-  extraAnimals: MockAnimal[]
 }
 const ME_KEY = 'mannanyang.mock.me'
 const ME_DEFAULT: MeState = {
   found: [1, 2, 3, 4],
-  named: [2],
   shots: 12,
-  interests: [1, 2],
-  readNoti: [],
-  settings: { all: true, interest: true, news: true },
-  extraAnimals: [],
 }
 let me: MeState = (() => {
   try {
@@ -189,7 +175,7 @@ function saveMe(patch: Partial<MeState>) {
 }
 
 const myName = () => getSession()?.name ?? '나'
-const allAnimals = () => [...BASE_ANIMALS, ...me.extraAnimals]
+const allAnimals = () => BASE_ANIMALS
 const findAnimal = (id: number) => allAnimals().find((a) => a.id === id)
 const pick = ({ id, name, species, photoUrl }: Animal): Animal => ({ id, name, species, photoUrl })
 const addUnique = (list: number[], id: number) => (list.includes(id) ? list : [...list, id])
@@ -199,7 +185,6 @@ function toDex(a: MockAnimal): DexAnimal {
   return {
     ...pick(a),
     discovered: me.found.includes(a.id),
-    namedByMe: me.named.includes(a.id),
     firstFinder: a.firstFinder === 'me' ? myName() : a.firstFinder,
     trait: a.trait,
     firstFoundAt: new Date(a.firstFoundAt).toISOString(),
@@ -240,30 +225,6 @@ export async function identifySighting(sightingId: number, animalId: number): Pr
   if (!a) throw new ApiError(404, 'ANIMAL_NOT_FOUND', '선택한 친구를 찾을 수 없어요')
   setAnimal(sightingId, a)
   saveMe({ found: addUnique(me.found, a.id), shots: me.shots + 1 })
-}
-
-export async function registerAnimal(sightingId: number, input: NewAnimalInput): Promise<Animal> {
-  await delay(500)
-  const zoneId = uploads.find((u) => u.id === sightingId)?.zone_id
-  const zoneName = zoneFeatures.find((f) => f.properties.zone_id === zoneId)?.properties.name
-  const a: MockAnimal = {
-    id: Date.now(),
-    name: input.name,
-    species: '고양이', // TODO: 종은 AI 결과로
-    firstFinder: 'me',
-    trait: input.status || '아직 알려진 특징이 없어요',
-    firstFoundAt: Date.now(),
-    zoneName: input.foundLocation || zoneName || '캠퍼스',
-    sightingCount: 0,
-  }
-  saveMe({
-    extraAnimals: [...me.extraAnimals, a],
-    found: addUnique(me.found, a.id),
-    named: addUnique(me.named, a.id),
-    shots: me.shots + 1,
-  })
-  setAnimal(sightingId, a)
-  return pick(a)
 }
 
 // ───────── 도감 · 개체 상세 (목) ─────────
@@ -356,7 +317,7 @@ const RIVALS = [
 
 export async function fetchMyStats(): Promise<MyStats> {
   await delay()
-  return { shots: me.shots, found: me.found.length, named: me.named.length }
+  return { shots: me.shots, found: me.found.length }
 }
 
 export async function fetchRanking(kind: RankingKind): Promise<RankingEntry[]> {
@@ -366,51 +327,4 @@ export async function fetchRanking(kind: RankingKind): Promise<RankingEntry[]> {
     { userId: myName(), value: kind === 'dex' ? me.found.length : me.shots, isMe: true },
   ].sort((a, b) => b.value - a.value)
   return rows.map((r, i) => ({ ...r, rank: i + 1 }))
-}
-
-// ───────── 알림 · 관심 동물 (목) ─────────
-const NOTI_SEED: Omit<AppNotification, 'read' | 'interest' | 'animalName'>[] = [
-  { id: 1, kind: 'sighting', animalId: 1, zoneName: '중앙 구역', at: new Date(loadedAt - 10 * MIN).toISOString() },
-  { id: 2, kind: 'photo', animalId: 2, zoneName: '북문 일대', at: new Date(loadedAt - 2 * 60 * MIN).toISOString() },
-  { id: 3, kind: 'sighting', animalId: 4, zoneName: '북동 구역', at: new Date(loadedAt - 5 * 60 * MIN).toISOString() },
-  { id: 4, kind: 'sighting', animalId: 2, zoneName: '북문 일대', at: new Date(loadedAt - DAY).toISOString() },
-  { id: 5, kind: 'photo', animalId: 3, zoneName: '정문 일대', at: new Date(loadedAt - 2 * DAY).toISOString() },
-  { id: 6, kind: 'photo', animalId: 1, zoneName: '중앙 구역', at: new Date(loadedAt - 3 * DAY).toISOString() },
-]
-
-export async function fetchNotifications(): Promise<AppNotification[]> {
-  await delay()
-  return NOTI_SEED.map((n) => ({
-    ...n,
-    animalName: findAnimal(n.animalId)?.name ?? '친구',
-    read: me.readNoti.includes(n.id),
-    interest: me.interests.includes(n.animalId),
-  }))
-}
-
-export async function markNotificationRead(id: number): Promise<void> {
-  await delay(100)
-  saveMe({ readNoti: addUnique(me.readNoti, id) })
-}
-
-export async function fetchInterests(): Promise<InterestAnimal[]> {
-  await delay()
-  return allAnimals()
-    .filter((a) => me.found.includes(a.id))
-    .map((a) => ({ animalId: a.id, name: a.name, zoneName: a.zoneName, on: me.interests.includes(a.id) }))
-}
-
-export async function setInterest(animalId: number, on: boolean): Promise<void> {
-  await delay(150)
-  saveMe({ interests: on ? addUnique(me.interests, animalId) : me.interests.filter((x) => x !== animalId) })
-}
-
-export async function fetchNotificationSettings(): Promise<NotificationSettings> {
-  await delay()
-  return me.settings
-}
-
-export async function saveNotificationSettings(s: NotificationSettings): Promise<void> {
-  await delay(150)
-  saveMe({ settings: s })
 }

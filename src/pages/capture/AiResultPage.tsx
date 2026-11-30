@@ -90,12 +90,6 @@ export default function AiResultPage() {
                   onClick={() => toExisting(c.id)}
                 />
               ))}
-              <ChoiceRow
-                leading={<CircledNumber n={result.candidates.length + 1} />}
-                title="처음 보는 친구"
-                description="신규 개체로 등록"
-                onClick={() => navigate(`/capture/${id}/new`)}
-              />
             </div>
           </>
         )}

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import bellIcon from '../assets/icons/bell.svg'
 import cameraIcon from '../assets/icons/camera.svg'
 import locationIcon from '../assets/icons/map-pin-area.svg'
 import AppShell from '../components/AppShell'
@@ -9,7 +8,6 @@ import { requestAllPermissions } from '../permissions'
 const ITEMS = [
   { icon: cameraIcon, title: '카메라', desc: '동물 사진 촬영 및 AI 판별' },
   { icon: locationIcon, title: '위치', desc: '캠퍼스 지도와 GPS 범위 확인' },
-  { icon: bellIcon, title: '알림', desc: '관심 동물의 목격 소식' },
 ]
 
 /** 1.1.1.3 앱 전체 접근 권한. 항목은 설명용(클릭 불가), 버튼으로 한 번에 요청 */

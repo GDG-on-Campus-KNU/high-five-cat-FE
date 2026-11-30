@@ -12,7 +12,7 @@ interface Props {
   onClick: () => void
 }
 
-/** 실행바: 번호/사진/점 + 제목·설명 + > (AI 판별, 마이페이지 메뉴, 알림) */
+/** 실행바: 번호/사진/점 + 제목·설명 + > (AI 판별, 마이페이지 메뉴) */
 export default function ChoiceRow({ leading, title, description, highlighted, danger, onClick }: Props) {
   return (
     <button className={`choice-row${highlighted ? ' on' : ''}${danger ? ' danger' : ''}`} onClick={onClick}>

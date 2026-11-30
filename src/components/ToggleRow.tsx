@@ -10,7 +10,7 @@ interface Props {
   disabled?: boolean
 }
 
-/** 제목·설명 + 유/무 버튼 (계정 및 권한, 알림 설정, 관심 개체) */
+/** 제목·설명 + 유/무 버튼 (계정 및 권한) */
 export default function ToggleRow({ title, description, checked, onChange, leading, disabled }: Props) {
   return (
     <div className="toggle-row">

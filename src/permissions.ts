@@ -1,5 +1,5 @@
 /**
- * 온보딩 권한 요청 (카메라 · 위치 · 알림).
+ * 온보딩 권한 요청 (카메라 · 위치).
  * 거부돼도 앱은 계속 쓸 수 있고, 실제 기능을 쓸 때 다시 안내한다 (지도의 위치 권한 안내 등).
  */
 export type PermissionResult = 'granted' | 'denied' | 'unsupported'
@@ -7,7 +7,6 @@ export type PermissionResult = 'granted' | 'denied' | 'unsupported'
 export interface PermissionResults {
   camera: PermissionResult
   location: PermissionResult
-  notification: PermissionResult
 }
 
 const ASKED_KEY = 'mannanyang.permissionsAsked'
@@ -35,18 +34,8 @@ export function requestLocation(): Promise<PermissionResult> {
   )
 }
 
-export function requestNotification(): Promise<PermissionResult> {
-  // iOS Safari는 홈 화면에 추가한 웹앱에서만 알림 지원
-  if (!('Notification' in window)) return Promise.resolve('unsupported')
-  return Notification.requestPermission().then((p) => (p === 'granted' ? 'granted' : 'denied'))
-}
-
-/**
- * 반드시 버튼 클릭 핸들러에서 호출.
- * Safari는 알림 요청이 사용자 동작 직후여야 해서 알림을 가장 먼저 요청한다.
- */
+/** 반드시 버튼 클릭 핸들러에서 호출 */
 export async function requestAllPermissions(): Promise<PermissionResults> {
-  const notification = await requestNotification()
   const camera = await requestCamera()
   const location = await requestLocation()
   try {
@@ -54,7 +43,7 @@ export async function requestAllPermissions(): Promise<PermissionResults> {
   } catch {
     /* noop */
   }
-  return { camera, location, notification }
+  return { camera, location }
 }
 
 export function hasAskedPermissions(): boolean {
@@ -75,11 +64,6 @@ export async function queryPermissions(): Promise<PermissionResults> {
       return 'unsupported'
     }
   }
-  const notification: PermissionResult = !('Notification' in window)
-    ? 'unsupported'
-    : Notification.permission === 'granted'
-      ? 'granted'
-      : 'denied'
   const [camera, location] = await Promise.all([q('camera'), q('geolocation')])
-  return { camera, location, notification }
+  return { camera, location }
 }

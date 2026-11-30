@@ -203,7 +203,7 @@ export type Recognition =
   | { status: 'pending' } // 분석 중 → 잠시 후 다시 조회
   | { status: 'failed' } // 동물 인식 실패
   | { status: 'matched'; animal: Animal } // 기존 개체로 확신
-  | { status: 'candidates'; candidates: (Animal & { score: number })[] } // 후보 제시 (+ 신규 등록 선택지). 목 전용
+  | { status: 'candidates'; candidates: (Animal & { score: number })[] } // 후보 제시. 목 전용
 
 /** 실제 BE: 업로드 응답의 animalId로 도감에서 개체를 찾음 (후보 제시·신규 등록은 BE에 없음) */
 export async function fetchRecognition(sightingId: number): Promise<Recognition> {
@@ -219,17 +219,6 @@ export async function fetchRecognition(sightingId: number): Promise<Recognition>
 export const identifySighting = (sightingId: number, animalId: number): Promise<void> =>
   USE_MOCK ? mock.identifySighting(sightingId, animalId) : Promise.resolve()
 
-export interface NewAnimalInput {
-  name: string
-  foundLocation: string
-  status: string // 상태 메모 (예: 건강해 보여요)
-}
-
-/** 신규 개체 등록. TODO(BE): API 없음 */
-export const registerAnimal = (sightingId: number, input: NewAnimalInput): Promise<Animal> =>
-  USE_MOCK
-    ? mock.registerAnimal(sightingId, input)
-    : Promise.reject(new ApiError(501, 'NOT_SUPPORTED', '신규 개체 등록은 아직 준비 중이에요'))
 
 // ───────── 도감 (실제 BE) ─────────
 interface EncyclopediaItem {
@@ -261,7 +250,6 @@ function toDexAnimal(a: EncyclopediaItem, areas: Area[]): DexAnimal {
     species: a.species,
     photoUrl: encyclopediaImage(a.photos[0]?.imageId),
     discovered: true,
-    namedByMe: false,
     firstFinder: '', // TODO(BE): 최초 발견자·특징은 API에 없음
     trait: '',
     firstFoundAt: oldest ? unix(oldest.uploadedAt) : new Date().toISOString(),
@@ -270,14 +258,12 @@ function toDexAnimal(a: EncyclopediaItem, areas: Area[]): DexAnimal {
   }
 }
 
-// ───────── 도감 · 타임라인 · 랭킹 · 마이 · 알림 ─────────
-// TODO(BE): 랭킹·알림·관심 개체·알림 설정·미발견 개체 목록은 BE에 없음 → 실제 모드에서도 목데이터
+// ───────── 도감 · 타임라인 · 랭킹 · 마이 ─────────
+// TODO(BE): 랭킹·미발견 개체 목록은 BE에 없음 → 랭킹은 실제 모드에서도 목데이터
 
 export interface DexAnimal extends Animal {
   /** 내가 발견(촬영)한 개체인지. false면 도감에 ???로 표시 */
   discovered: boolean
-  /** 내가 처음 등록해서 이름을 지은 개체인지 */
-  namedByMe: boolean
   firstFinder: string
   trait: string
   firstFoundAt: string
@@ -312,7 +298,7 @@ export async function fetchAnimal(id: number): Promise<AnimalDetail> {
   const a = list.find((x) => x.animalId === id)
   if (!a) {
     // 내 도감에 없음 = 미발견
-    return { id, name: '', species: '', discovered: false, namedByMe: false, firstFinder: '', trait: '', firstFoundAt: '', sightingCount: 0, zoneName: '', photos: [] }
+    return { id, name: '', species: '', discovered: false, firstFinder: '', trait: '', firstFoundAt: '', sightingCount: 0, zoneName: '', photos: [] }
   }
   return {
     ...toDexAnimal(a, areas),
@@ -372,56 +358,11 @@ export const fetchRanking = (kind: RankingKind): Promise<RankingEntry[]> => mock
 export interface MyStats {
   shots: number
   found: number
-  named: number
 }
 
-/** 실제 BE: 도감 목록에서 계산 (네이밍은 API 없음 → 0) */
+/** 실제 BE: 도감 목록에서 계산 */
 export async function fetchMyStats(): Promise<MyStats> {
   if (USE_MOCK) return mock.fetchMyStats()
   const list = await fetchEncyclopedia()
-  return { shots: list.reduce((n, a) => n + a.photos.length, 0), found: list.length, named: 0 }
+  return { shots: list.reduce((n, a) => n + a.photos.length, 0), found: list.length }
 }
-
-export interface AppNotification {
-  id: number
-  kind: 'sighting' | 'photo' // 목격됨 / 새 사진 등록
-  animalId: number
-  animalName: string
-  zoneName: string
-  at: string
-  read: boolean
-  /** 관심 동물 알림인지 */
-  interest: boolean
-}
-
-/** TODO(BE): 알림 API 없음 (제안: GET /api/v1/notifications) */
-export const fetchNotifications = (): Promise<AppNotification[]> => mock.fetchNotifications()
-
-/** TODO(BE): 제안 POST /api/v1/notifications/{id}/read */
-export const markNotificationRead = (id: number): Promise<void> => mock.markNotificationRead(id)
-
-export interface InterestAnimal {
-  animalId: number
-  name: string
-  zoneName: string
-  photoUrl?: string
-  on: boolean
-}
-
-/** TODO(BE): 제안 GET /api/v1/me/interests (내가 발견한 개체 + 알림 여부) */
-export const fetchInterests = (): Promise<InterestAnimal[]> => mock.fetchInterests()
-
-/** TODO(BE): 제안 PUT /api/v1/me/interests/{animalId} { on } */
-export const setInterest = (animalId: number, on: boolean): Promise<void> => mock.setInterest(animalId, on)
-
-export interface NotificationSettings {
-  all: boolean
-  interest: boolean // 관심 동물 목격
-  news: boolean // 촬영 / 도감 소식
-}
-
-/** TODO(BE): 제안 GET /api/v1/me/notification-settings */
-export const fetchNotificationSettings = (): Promise<NotificationSettings> => mock.fetchNotificationSettings()
-
-/** TODO(BE): 제안 PUT /api/v1/me/notification-settings */
-export const saveNotificationSettings = (s: NotificationSettings): Promise<void> => mock.saveNotificationSettings(s)
