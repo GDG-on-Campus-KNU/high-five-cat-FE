@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import AuthBackground from './AuthBackground'
-import { CaptureBackground, FailedBackground } from './CaptureBackgrounds'
+import { CaptureBackground, FailedBackground, GpsBackground, MyBackground, NoticeBackground } from './CaptureBackgrounds'
 import PermissionsBackground from './PermissionsBackground'
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
   /** 지도처럼 스크롤 없이 화면을 꽉 채우는 페이지 */
   fullscreen?: boolean
   /** 배경 패턴. 지도 화면은 지도 선과 색이 겹쳐서 'none' */
-  pattern?: 'tail' | 'auth' | 'permissions' | 'capture' | 'failed' | 'none'
+  pattern?: 'tail' | 'auth' | 'permissions' | 'capture' | 'failed' | 'my' | 'notice' | 'gps' | 'none'
 }
 
 /**
@@ -28,6 +28,9 @@ export default function AppShell({ children, withNav, fullscreen, pattern = 'tai
         {pattern === 'permissions' && <PermissionsBackground />}
         {pattern === 'capture' && <CaptureBackground />}
         {pattern === 'failed' && <FailedBackground />}
+        {pattern === 'my' && <MyBackground />}
+        {pattern === 'notice' && <NoticeBackground />}
+        {pattern === 'gps' && <GpsBackground />}
       </div>
       <main className={fullscreen ? 'shell-content fullscreen' : 'shell-content'}>{children}</main>
     </div>

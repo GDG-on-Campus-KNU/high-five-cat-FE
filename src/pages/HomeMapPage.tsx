@@ -22,7 +22,7 @@ const MAP_INSETS = { top: 114, bottom: 186, left: 12, right: 12 }
 
 /** 2 홈 지도 */
 export default function HomeMapPage() {
-  const { geo, onCampus, zones, now, showToast, showDeniedGuide } = useMain()
+  const { geo, onCampus, zones, now, showDeniedGuide } = useMain()
   const navigate = useNavigate()
   const map = useRef<CampusMapHandle>(null)
   const wantCenter = useRef(false)
@@ -93,10 +93,17 @@ export default function HomeMapPage() {
       <PageHeader
         title="캠퍼스 지도"
         left={<IconButton icon={loc} activeIcon={locActive} label="내 위치" onClick={onMyLocation} />}
-        right={<IconButton icon={bell} activeIcon={bellActive} label="알림" onClick={() => showToast('알림은 준비 중이에요')} />}
+        right={<IconButton icon={bell} activeIcon={bellActive} label="알림" onClick={() => navigate('/notifications')} />}
       />
 
-      {banner && <div className="banner glass t-body">{banner}</div>}
+      {banner &&
+        (banner === OUT_OF_CAMPUS_MSG ? (
+          <button className="banner glass t-body" onClick={() => navigate('/gps')}>
+            {banner} ›
+          </button>
+        ) : (
+          <div className="banner glass t-body">{banner}</div>
+        ))}
 
       <div className="home-bottom">
         <TimelineButton className="home-timeline" />

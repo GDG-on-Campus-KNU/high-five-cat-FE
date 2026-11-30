@@ -12,7 +12,7 @@ export interface PermissionResults {
 
 const ASKED_KEY = 'mannanyang.permissionsAsked'
 
-async function requestCamera(): Promise<PermissionResult> {
+export async function requestCamera(): Promise<PermissionResult> {
   if (!navigator.mediaDevices?.getUserMedia) return 'unsupported'
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
@@ -23,7 +23,7 @@ async function requestCamera(): Promise<PermissionResult> {
   }
 }
 
-function requestLocation(): Promise<PermissionResult> {
+export function requestLocation(): Promise<PermissionResult> {
   if (!('geolocation' in navigator)) return Promise.resolve('unsupported')
   return new Promise((resolve) =>
     navigator.geolocation.getCurrentPosition(
@@ -35,7 +35,7 @@ function requestLocation(): Promise<PermissionResult> {
   )
 }
 
-function requestNotification(): Promise<PermissionResult> {
+export function requestNotification(): Promise<PermissionResult> {
   // iOS Safari는 홈 화면에 추가한 웹앱에서만 알림 지원
   if (!('Notification' in window)) return Promise.resolve('unsupported')
   return Notification.requestPermission().then((p) => (p === 'granted' ? 'granted' : 'denied'))
@@ -63,4 +63,23 @@ export function hasAskedPermissions(): boolean {
   } catch {
     return false
   }
+}
+
+/** 현재 권한 상태 (프롬프트 없이 조회). 브라우저가 조회를 지원하지 않으면 'unsupported' */
+export async function queryPermissions(): Promise<PermissionResults> {
+  const q = async (name: string): Promise<PermissionResult> => {
+    try {
+      const s = await navigator.permissions.query({ name: name as PermissionName })
+      return s.state === 'granted' ? 'granted' : 'denied' // prompt(아직 안 물어봄)도 꺼짐으로 표시
+    } catch {
+      return 'unsupported'
+    }
+  }
+  const notification: PermissionResult = !('Notification' in window)
+    ? 'unsupported'
+    : Notification.permission === 'granted'
+      ? 'granted'
+      : 'denied'
+  const [camera, location] = await Promise.all([q('camera'), q('geolocation')])
+  return { camera, location, notification }
 }

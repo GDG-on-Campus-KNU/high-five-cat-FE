@@ -32,6 +32,11 @@ export default function CapturePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo.status])
 
+  // 2.7 캠퍼스 밖이면 GPS 범위 안내 화면으로
+  useEffect(() => {
+    if (geo.status === 'ready' && onCampus === false) navigate('/gps', { replace: true })
+  }, [geo.status, onCampus, navigate])
+
   // 카메라 (전/후면 전환 시 다시 염)
   useEffect(() => {
     let stream: MediaStream | null = null

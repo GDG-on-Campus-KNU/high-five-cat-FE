@@ -41,7 +41,10 @@ export default function ZoneAnimalPage() {
             </div>
             <p className="t-body animal-hint">목격 사진과 발견 기록을 확인해요</p>
             <div className="animal-actions">
-              <button className="btn-outline t-subtitle" onClick={() => showToast('상세 보기는 준비 중이에요')}>
+              <button
+                className="btn-outline t-subtitle"
+                onClick={() => (animal?.id ? navigate(`/dex/${animal.id}`) : showToast('AI 판별이 끝나면 상세 정보를 볼 수 있어요'))}
+              >
                 상세 보기
               </button>
               <button className="btn-outline t-subtitle" onClick={openCamera}>

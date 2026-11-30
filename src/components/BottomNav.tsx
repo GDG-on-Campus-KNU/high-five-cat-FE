@@ -22,7 +22,13 @@ const TABS = [
 export default function BottomNav() {
   const { pathname } = useLocation()
   // 지도 탭: 홈 지도 + 구역 동물 정보(/zone/...), 촬영 탭: 촬영 ~ AI 판별 ~ 등록(/capture/...)
-  const isOn = (to: string) => (to === '/' ? pathname === '/' || pathname.startsWith('/zone') : pathname.startsWith(to))
+  // 도감 탭: 도감 + 개체 상세 + 사진 타임라인, MY 탭: 마이페이지 하위 화면
+  const isOn = (to: string) =>
+    to === '/'
+      ? pathname === '/' || pathname.startsWith('/zone')
+      : to === '/dex'
+        ? pathname.startsWith('/dex') || pathname.startsWith('/timeline')
+        : pathname.startsWith(to)
 
   return (
     <nav className="bottom-nav glass">
