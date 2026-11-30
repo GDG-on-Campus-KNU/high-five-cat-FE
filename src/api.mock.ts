@@ -14,8 +14,8 @@ import {
   type MapResponse,
   type MapZone,
   type MyStats,
+  type Ranking,
   type RankingEntry,
-  type RankingKind,
   type Recognition,
   type TimelineEntry,
   type UploadResult,
@@ -314,11 +314,18 @@ export async function fetchMyStats(): Promise<MyStats> {
   return { shots: me.shots, found: me.found.length }
 }
 
-export async function fetchRanking(kind: RankingKind): Promise<RankingEntry[]> {
+/** BE와 같은 정렬·공동 순위 규칙 */
+function ranked(rows: Omit<RankingEntry, 'rank'>[], key: 'discovered' | 'uploads'): RankingEntry[] {
+  const other = key === 'discovered' ? 'uploads' : 'discovered'
+  const sorted = [...rows].sort((a, b) => b[key] - a[key] || b[other] - a[other] || a.userId.localeCompare(b.userId))
+  return sorted.map((r) => ({ ...r, rank: sorted.findIndex((x) => x[key] === r[key]) + 1 }))
+}
+
+export async function fetchRanking(): Promise<Ranking> {
   await delay()
   const rows = [
-    ...RIVALS.map((r) => ({ userId: r.userId, value: r[kind], isMe: false })),
-    { userId: myName(), value: kind === 'dex' ? me.found.length : me.shots, isMe: true },
-  ].sort((a, b) => b.value - a.value)
-  return rows.map((r, i) => ({ ...r, rank: i + 1 }))
+    ...RIVALS.map((r) => ({ userId: r.userId, nickname: r.userId, discovered: r.dex, uploads: r.shots, isMe: false })),
+    { userId: 'me', nickname: myName(), discovered: me.found.length, uploads: me.shots, isMe: true },
+  ]
+  return { dex: ranked(rows, 'discovered'), shots: ranked(rows, 'uploads') }
 }

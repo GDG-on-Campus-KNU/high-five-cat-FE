@@ -616,7 +616,13 @@ h1, h2, h3, p { margin: 0; }
 .podium-col.r1 .podium-bar { height: 140px; background: var(--point-80); }
 .podium-col.r2 .podium-bar { height: 92px; background: rgb(224 255 28 / .5); }
 .podium-col.r3 .podium-bar { height: 72px; background: rgb(224 255 28 / .22); }
-.rank-sheet { position: relative; margin-top: -6px; min-height: 260px; padding: 26px 24px 0; border-radius: 16px 16px 0 0; border-bottom: 0; }
+/* 목록이 짧아도 패널이 화면 아래(네비 뒤)까지 이어지게: 본문 아래 여백만큼 늘리고 그만큼 안쪽 여백으로 돌려줌 */
+.rank-sheet {
+  position: relative; margin-top: -6px; border-radius: 16px 16px 0 0; border-bottom: 0;
+  min-height: max(260px, calc(100dvh - 455px));
+  padding: 26px 24px calc(var(--nav-total) + var(--content-end-gap));
+  margin-bottom: calc(-1 * (var(--nav-total) + var(--content-end-gap)));
+}
 .rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
 .rank-row {
   width: 100%; min-height: 86px; padding: 0 24px; border-radius: 16px; cursor: pointer; text-align: left;

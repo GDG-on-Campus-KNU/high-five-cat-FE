@@ -225,10 +225,12 @@ interface EncyclopediaItem {
   animalId: number
   name: string
   species: string
+  /** 내가 발견했는지. 미발견이면 photos가 빈 배열 */
+  discovered: boolean
   photos: { imageId: number; uploadedAt: number; locationId: number }[] // 최신순
 }
 
-/** GET /api/v1/encyclopedia/list — 내가 발견한 개체와 내 사진 */
+/** GET /api/v1/encyclopedia/list — 전체 개체(발견·미발견) + 내 사진 */
 const fetchEncyclopedia = () => request<EncyclopediaItem[]>('/api/v1/encyclopedia/list')
 
 /** 도감 사진 주소 (인증 필요 → AuthImage/useImageSrc가 토큰을 붙여 받음) */
@@ -249,7 +251,7 @@ function toDexAnimal(a: EncyclopediaItem, areas: Area[]): DexAnimal {
     name: a.name,
     species: a.species,
     photoUrl: encyclopediaImage(a.photos[0]?.imageId),
-    discovered: true,
+    discovered: a.discovered,
     firstFinder: '', // TODO(BE): 최초 발견자·특징은 API에 없음
     trait: '',
     firstFoundAt: oldest ? unix(oldest.uploadedAt) : new Date().toISOString(),
@@ -259,7 +261,6 @@ function toDexAnimal(a: EncyclopediaItem, areas: Area[]): DexAnimal {
 }
 
 // ───────── 도감 · 타임라인 · 랭킹 · 마이 ─────────
-// TODO(BE): 랭킹·미발견 개체 목록은 BE에 없음 → 랭킹은 실제 모드에서도 목데이터
 
 export interface DexAnimal extends Animal {
   /** 내가 발견(촬영)한 개체인지. false면 도감에 ???로 표시 */
@@ -285,7 +286,7 @@ export interface AnimalDetail extends DexAnimal {
   photos: AnimalPhoto[] // 최신순
 }
 
-/** 도감. 실제 BE는 내가 발견한 개체만 줌 (TODO(BE): 미발견 개체를 ???로 보여주려면 전체 개체 수/목록 필요) */
+/** 도감: 전체 개체. 아직 발견 못 한 개체는 화면에서 ???로 표시 */
 export async function fetchDex(): Promise<DexAnimal[]> {
   if (USE_MOCK) return mock.fetchDex()
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
@@ -296,8 +297,8 @@ export async function fetchAnimal(id: number): Promise<AnimalDetail> {
   if (USE_MOCK) return mock.fetchAnimal(id)
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
   const a = list.find((x) => x.animalId === id)
-  if (!a) {
-    // 내 도감에 없음 = 미발견
+  if (!a || !a.discovered) {
+    // 미발견 (또는 없는 개체)
     return { id, name: '', species: '', discovered: false, firstFinder: '', trait: '', firstFoundAt: '', sightingCount: 0, zoneName: '', photos: [] }
   }
   return {
@@ -340,15 +341,42 @@ export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
 export type RankingKind = 'dex' | 'shots'
 
 export interface RankingEntry {
+  /** 공동 순위 (예: 1, 1, 3) */
   rank: number
   userId: string
-  /** dex: 도감 수집 수, shots: 누적 촬영 횟수 */
-  value: number
+  nickname: string
+  /** 발견한 개체 수 (도감 달성도) */
+  discovered: number
+  /** 누적 업로드 성공 횟수 */
+  uploads: number
   isMe: boolean
 }
 
-/** TODO(BE): 랭킹 API 없음 (제안: GET /api/v1/ranking?kind=dex|shots) */
-export const fetchRanking = (kind: RankingKind): Promise<RankingEntry[]> => mock.fetchRanking(kind)
+export type Ranking = Record<RankingKind, RankingEntry[]>
+
+interface RankingRow {
+  rank: number
+  userId: number
+  nickname: string
+  discoveredCatCount: number
+  uploadCount: number
+}
+
+/** GET /api/v1/ranking/list — 도감 달성도순 · 누적 촬영순 두 목록 (인증 불필요) */
+export async function fetchRanking(): Promise<Ranking> {
+  if (USE_MOCK) return mock.fetchRanking()
+  const r = await request<{ byDiscoveredCats: RankingRow[]; byUploadCount: RankingRow[] }>('/api/v1/ranking/list')
+  const me = getSession()?.userId
+  const map = (x: RankingRow): RankingEntry => ({
+    rank: x.rank,
+    userId: String(x.userId),
+    nickname: x.nickname,
+    discovered: x.discoveredCatCount,
+    uploads: x.uploadCount,
+    isMe: String(x.userId) === me,
+  })
+  return { dex: r.byDiscoveredCats.map(map), shots: r.byUploadCount.map(map) }
+}
 
 export interface MyStats {
   shots: number
@@ -359,5 +387,5 @@ export interface MyStats {
 export async function fetchMyStats(): Promise<MyStats> {
   if (USE_MOCK) return mock.fetchMyStats()
   const list = await fetchEncyclopedia()
-  return { shots: list.reduce((n, a) => n + a.photos.length, 0), found: list.length }
+  return { shots: list.reduce((n, a) => n + a.photos.length, 0), found: list.filter((a) => a.discovered).length }
 }

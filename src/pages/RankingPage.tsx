@@ -10,17 +10,26 @@ const TABS: { id: RankingKind; label: string }[] = [
   { id: 'dex', label: '도감 달성도' },
   { id: 'shots', label: '누적 촬영 횟수' },
 ]
-const unit = (kind: RankingKind, v: number) => (kind === 'dex' ? `수집 ${v}마리` : `누적 촬영 ${v}회`)
+const valueOf = (kind: RankingKind, e: RankingEntry) => (kind === 'dex' ? e.discovered : e.uploads)
+const unit = (kind: RankingKind, e: RankingEntry) => (kind === 'dex' ? `발견 ${e.discovered}마리` : `누적 촬영 ${e.uploads}회`)
 
-/** 2.4 랭킹 (도감 달성도 / 누적 촬영 횟수) */
+/** 시상대 배치: 가운데 1등, 왼쪽 2등, 오른쪽 3등 (목록 순서 기준. 공동 순위면 숫자는 같게 표시) */
+const PODIUM = [
+  { pos: 1, cls: 'r2' },
+  { pos: 0, cls: 'r1' },
+  { pos: 2, cls: 'r3' },
+]
+
+/** 2.4 랭킹 (도감 달성도 / 누적 촬영 횟수). 두 목록을 한 번에 받아 탭으로 전환 */
 export default function RankingPage() {
   const navigate = useNavigate()
   const [kind, setKind] = useState<RankingKind>('dex')
-  const [openRank, setOpenRank] = useState<number | null>(1)
-  const { data, error } = useLoad(() => fetchRanking(kind), [kind])
-  const top = (r: number) => data?.find((e) => e.rank === r)
+  const { data, error } = useLoad(fetchRanking, [])
+  const list = data?.[kind] ?? []
+  const [openId, setOpenId] = useState<string | null>(null)
 
-  useEffect(() => setOpenRank(1), [kind])
+  // 탭을 바꾸거나 처음 불러오면 1등을 펼쳐 둠 (시안)
+  useEffect(() => setOpenId(data?.[kind][0]?.userId ?? null), [data, kind])
 
   return (
     <AppShell withNav pattern="none">
@@ -35,14 +44,14 @@ export default function RankingPage() {
       </div>
 
       <div className="podium" aria-label="상위 3명">
-        {[2, 1, 3].map((r) => {
-          const e = top(r)
+        {PODIUM.map(({ pos, cls }) => {
+          const e = list[pos]
           return (
-            <div key={r} className={`podium-col r${r}`}>
-              {r === 1 ? <TrophyIcon /> : <MedalIcon n={r} />}
-              <p className="t-caption podium-name">{e?.userId ?? '-'}</p>
+            <div key={cls} className={`podium-col ${cls}`}>
+              {pos === 0 ? <TrophyIcon n={e?.rank ?? 1} /> : <MedalIcon n={e?.rank ?? pos + 1} />}
+              <p className="t-caption podium-name">{e?.nickname ?? '-'}</p>
               <div className="podium-bar">
-                <span>{e?.value ?? ''}</span>
+                <span>{e ? valueOf(kind, e) : ''}</span>
               </div>
             </div>
           )
@@ -52,10 +61,12 @@ export default function RankingPage() {
       <section className="rank-sheet glass">
         {error ? (
           <p className="empty-note t-body">랭킹을 불러오지 못했어요</p>
+        ) : data && list.length === 0 ? (
+          <p className="empty-note t-body">아직 랭킹에 오른 친구가 없어요</p>
         ) : (
           <ol className="rank-list">
-            {data?.map((e) => (
-              <RankRow key={e.userId} e={e} kind={kind} open={openRank === e.rank} onToggle={() => setOpenRank(openRank === e.rank ? null : e.rank)} />
+            {list.map((e) => (
+              <RankRow key={e.userId} e={e} kind={kind} open={openId === e.userId} onToggle={() => setOpenId(openId === e.userId ? null : e.userId)} />
             ))}
           </ol>
         )}
@@ -71,13 +82,13 @@ function RankRow({ e, kind, open, onToggle }: { e: RankingEntry; kind: RankingKi
         <CircledNumber n={e.rank} size={34} />
         <span className="choice-text">
           <span className="t-subtitle">
-            {e.userId}
+            {e.nickname}
             {e.isMe && <span className="me-badge t-caption">나</span>}
           </span>
-          <span className="t-caption">{unit(kind, e.value)}</span>
+          <span className="t-caption">{unit(kind, e)}</span>
           {open && (
             <span className="t-caption rank-detail">
-              {e.rank === 1 ? '현재 1위예요! 🏆' : `${e.rank}위 • ${kind === 'dex' ? '도감을 채워' : '사진을 찍어'} 순위를 올려 보세요`}
+              도감 {e.discovered}마리 • 촬영 {e.uploads}회
             </span>
           )}
         </span>
