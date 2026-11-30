@@ -660,3 +660,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .gps-card .t-caption { margin-top: 8px; }
 button.banner { border: 0; cursor: pointer; color: inherit; font: inherit; }
+
+/* ===== 1.1.1 Google 로그인 ===== */
+.google-btn { width: 100%; display: flex; justify-content: center; }
+.google-pending { text-align: center; color: var(--sub2); }
+.google-btn-wrap { width: 100%; }
+.google-loading { text-align: center; color: var(--sub2); }

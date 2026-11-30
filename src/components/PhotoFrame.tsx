@@ -1,3 +1,5 @@
+import ApiImg from './ApiImg'
+
 /** 동물 사진 카드 (Point 프레임 + 위쪽 가운데 홈). 사진이 없으면 회색 자리 */
 export default function PhotoFrame({ src, alt = '' }: { src?: string; alt?: string }) {
   return (
@@ -8,7 +10,7 @@ export default function PhotoFrame({ src, alt = '' }: { src?: string; alt?: stri
           fill="var(--point-80)"
         />
       </svg>
-      <div className="photo-frame-inner">{src && <img src={src} alt={alt} />}</div>
+      <div className="photo-frame-inner"><ApiImg src={src} alt={alt} /></div>
     </div>
   )
 }

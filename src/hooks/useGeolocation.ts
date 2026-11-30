@@ -11,8 +11,8 @@ export interface Fix {
 
 export type GeoStatus =
   | 'idle' // 아직 요청 안 함 (권한 프롬프트를 띄우지 않은 상태)
-  | 'locating' // 요청했지만 아직 위치가 없거나 accuracy ≥ 100m
-  | 'ready' // accuracy < 100m
+  | 'locating' // 요청했지만 아직 위치가 없거나 accuracy > 10m (BE 기준)
+  | 'ready' // accuracy ≤ 10m
   | 'denied' // 권한 거부 (err.code === 1)
   | 'unavailable' // 위치를 구할 수 없음 (err.code === 2)
   | 'unsupported' // geolocation 미지원
@@ -45,7 +45,7 @@ export function useGeolocation() {
         }
         latest.current = fix
         setPosition(fix)
-        setStatus(fix.accuracy < MAX_ACCURACY_M ? 'ready' : 'locating')
+        setStatus(fix.accuracy <= MAX_ACCURACY_M ? 'ready' : 'locating')
       },
       (err) => {
         if (err.code === err.PERMISSION_DENIED) {
@@ -82,7 +82,7 @@ export function useGeolocation() {
   if (override) {
     const fix: Fix = { lat: override.lat, lng: override.lng, accuracy: override.accuracy, timestamp: 0 }
     return {
-      status: (fix.accuracy < MAX_ACCURACY_M ? 'ready' : 'locating') as GeoStatus,
+      status: (fix.accuracy <= MAX_ACCURACY_M ? 'ready' : 'locating') as GeoStatus,
       position: fix,
       start: () => {},
       getLatest,

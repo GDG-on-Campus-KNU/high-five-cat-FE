@@ -83,7 +83,7 @@ export default function CapturePage() {
   const shoot = async () => {
     const v = video.current
     const fix = geo.getLatest()
-    if (!v || !v.videoWidth || !fix || !canCapture || fix.accuracy >= MAX_ACCURACY_M || uploading) return
+    if (!v || !v.videoWidth || !fix || !canCapture || fix.accuracy > MAX_ACCURACY_M || uploading) return
     const capturedAt = new Date()
     const k = Math.min(1, MAX_EDGE / Math.max(v.videoWidth, v.videoHeight))
     const canvas = document.createElement('canvas')
@@ -100,6 +100,8 @@ export default function CapturePage() {
       saveCaptured(res.sighting_id, { url: URL.createObjectURL(blob), zoneName: res.zone_name, capturedAt })
       navigate(`/capture/${res.sighting_id}`)
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'RECOGNITION_FAILED') return navigate('/capture/failed')
+      if (e instanceof ApiError && e.code === 'LOCATION_CHECK_FAILED') return navigate('/gps', { replace: true })
       showToast(e instanceof ApiError ? e.message : '업로드에 실패했어요. 네트워크를 확인해 주세요.')
       setUploading(false)
     }

@@ -5,7 +5,7 @@ import { distanceToPolygonEdgeM, pointInPolygon, polygonsFromGeoJson } from '../
 import type { LatLng } from '../geo/types'
 
 export const CAMPUS_BUFFER_M = 25 // BE(app/config.py)와 동일하게 유지
-export const MAX_ACCURACY_M = 100 // BE와 동일
+export const MAX_ACCURACY_M = 10 // BE: accuracy 10m 초과면 GPS_INACCURATE
 export const SIGHTING_TTL_MS = 60 * 60 * 1000
 
 const campusPolygons = polygonsFromGeoJson(JSON.parse(boundaryRaw))

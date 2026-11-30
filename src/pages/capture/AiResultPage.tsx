@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { fetchRecognition, type Recognition } from '../../api'
+import ApiImg from '../../components/ApiImg'
 import AppShell from '../../components/AppShell'
 import { josa } from '../../utils/josa'
 import BigPhotoFrame from '../../components/BigPhotoFrame'
@@ -65,7 +66,7 @@ export default function AiResultPage() {
             </p>
             <div className="choices">
               <ChoiceRow
-                leading={<span className="choice-avatar">{result.animal.photoUrl && <img src={result.animal.photoUrl} alt="" />}</span>}
+                leading={<span className="choice-avatar"><ApiImg src={result.animal.photoUrl} /></span>}
                 title={result.animal.name}
                 description="동물 친구를 다시 만나러 가볼까요?"
                 onClick={() => toExisting(result.animal.id)}

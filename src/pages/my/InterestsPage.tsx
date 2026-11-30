@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { fetchInterests, setInterest } from '../../api'
+import ApiImg from '../../components/ApiImg'
 import AppShell from '../../components/AppShell'
 import PageHeader from '../../components/PageHeader'
 import ToggleRow from '../../components/ToggleRow'
@@ -38,7 +39,7 @@ export default function InterestsPage() {
             {data?.map((a) => (
               <ToggleRow
                 key={a.animalId}
-                leading={<span className="choice-avatar big">{a.photoUrl && <img src={a.photoUrl} alt="" />}</span>}
+                leading={<span className="choice-avatar big"><ApiImg src={a.photoUrl} /></span>}
                 title={a.name}
                 description={a.zoneName}
                 checked={a.on}

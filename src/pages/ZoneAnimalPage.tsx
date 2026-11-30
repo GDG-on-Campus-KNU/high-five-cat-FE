@@ -32,10 +32,10 @@ export default function ZoneAnimalPage() {
         {zone && latest ? (
           <>
             <div className="animal-head">
-              <PhotoFrame />
+              <PhotoFrame src={latest.photoUrl} alt="최근 목격 사진" />
               <div className="animal-meta">
-                <h2 className="t-title">{animal?.name ?? '판별 중'}</h2>
-                <p className="t-subtitle animal-species">{animal?.species ?? 'AI가 확인하고 있어요'}</p>
+                <h2 className="t-title">{animal?.name ?? '동물 친구'}</h2>
+                <p className="t-subtitle animal-species">{animal?.species ?? `최근 1시간 ${zone.count}번 목격`}</p>
                 <p className="t-caption">최근 목격 • {zone.zone_name}</p>
               </div>
             </div>
@@ -43,7 +43,7 @@ export default function ZoneAnimalPage() {
             <div className="animal-actions">
               <button
                 className="btn-outline t-subtitle"
-                onClick={() => (animal?.id ? navigate(`/dex/${animal.id}`) : showToast('AI 판별이 끝나면 상세 정보를 볼 수 있어요'))}
+                onClick={() => (animal?.id ? navigate(`/dex/${animal.id}`) : showToast('도감에서 내가 만난 친구를 확인할 수 있어요'))}
               >
                 상세 보기
               </button>

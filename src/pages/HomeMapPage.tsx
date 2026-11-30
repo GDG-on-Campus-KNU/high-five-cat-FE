@@ -49,7 +49,7 @@ export default function HomeMapPage() {
     for (const z of zones) {
       const s = z.sightings[0]
       if (s && (!best || s.seen_at > best.seenAt)) {
-        best = { zoneId: z.zone_id, zoneName: z.zone_name, seenAt: s.seen_at, animal: s.animal?.name ?? '판별 중' }
+        best = { zoneId: z.zone_id, zoneName: z.zone_name, seenAt: s.seen_at, animal: s.animal?.name ?? '동물 친구' }
       }
     }
     return best

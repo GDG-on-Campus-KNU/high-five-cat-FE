@@ -22,6 +22,7 @@ import ZoneAnimalPage from './pages/ZoneAnimalPage'
 import AddToExistingPage from './pages/capture/AddToExistingPage'
 import AiResultPage from './pages/capture/AiResultPage'
 import CapturePage from './pages/capture/CapturePage'
+import RecognitionFailedPage from './pages/capture/RecognitionFailedPage'
 import RegisterNewPage from './pages/capture/RegisterNewPage'
 
 const SPLASH_MIN_MS = 1500 // 로딩 화면 최소 노출 시간
@@ -35,7 +36,8 @@ const SPLASH_MIN_MS = 1500 // 로딩 화면 최소 노출 시간
  *   /                        2 홈 지도
  *   /zone/:zoneId            2.1.2 구역별 동물 정보
  *   /capture                 2.2 사진 촬영
- *   /capture/:sightingId     2.2.2 AI 판별 결과 (실패면 2.2.5)
+ *   /capture/:sightingId     2.2.2 AI 판별 결과
+ *   /capture/failed          2.2.5 인식 실패 (BE 업로드가 RECOGNITION_FAILED)
  *   /capture/:sightingId/new                 2.2.3 신규 등록
  *   /capture/:sightingId/existing/:animalId  2.2.4 기존 개체 사진 추가
  *   /dex                     2.3 동물 도감 (?filter=named|found|unfound)
@@ -80,6 +82,7 @@ function AppRoutes() {
         <Route path="/" element={<HomeMapPage />} />
         <Route path="/zone/:zoneId" element={<ZoneAnimalPage />} />
         <Route path="/capture" element={<CapturePage />} />
+        <Route path="/capture/failed" element={<RecognitionFailedPage />} />
         <Route path="/capture/:sightingId" element={<AiResultPage />} />
         <Route path="/capture/:sightingId/new" element={<RegisterNewPage />} />
         <Route path="/capture/:sightingId/existing/:animalId" element={<AddToExistingPage />} />

@@ -56,7 +56,7 @@ export default function AnimalDetailPage() {
               <span className="ai-chip">{a?.species ?? '종'}</span>
               <h2 className="t-title">{a?.name ?? '...'}</h2>
             </div>
-            <p className="t-caption detail-sub">{a ? `${a.firstFinder} • ${a.trait}` : ' '}</p>
+            <p className="t-caption detail-sub">{a ? [a.firstFinder, a.trait].filter(Boolean).join(' • ') || `내가 찍은 사진 ${a.photos.length}장` : ' '}</p>
 
             <dl className="stat-card">
               <div>

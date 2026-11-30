@@ -13,8 +13,8 @@ export interface LocationPreset {
 }
 
 export const LOCATION_PRESETS: LocationPreset[] = [
-  { id: 'inside', label: '경북대 안', lat: 35.889, lng: 128.613, accuracy: 12 },
-  { id: 'edge', label: '경계 근처(15m 밖)', lat: 35.889, lng: 128.60433, accuracy: 15 },
+  { id: 'inside', label: '경북대 안', lat: 35.889, lng: 128.613, accuracy: 8 },
+  { id: 'edge', label: '경계 근처(15m 밖)', lat: 35.889, lng: 128.60433, accuracy: 9 },
   { id: 'outside', label: '경북대 밖', lat: 35.88, lng: 128.606, accuracy: 10 },
   { id: 'weak', label: '정확도 낮음(150m)', lat: 35.889, lng: 128.613, accuracy: 150 },
 ]

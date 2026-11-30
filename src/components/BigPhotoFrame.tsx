@@ -1,3 +1,5 @@
+import ApiImg from './ApiImg'
+
 /**
  * AI 판별·도감 등록·개체 상세 화면의 큰 사진 카드 (시안 402 기준 357×484).
  * Point 프레임 + 위쪽 가운데 홈 + Sub1 테두리 사진. 사진이 없으면 회색 자리.
@@ -17,7 +19,7 @@ export default function BigPhotoFrame({ src, alt = '', unknown }: { src?: string
           <span aria-hidden>?</span>
         </div>
       ) : (
-        <div className="big-frame-photo">{src && <img src={src} alt={alt} />}</div>
+        <div className="big-frame-photo"><ApiImg src={src} alt={alt} /></div>
       )}
     </div>
   )

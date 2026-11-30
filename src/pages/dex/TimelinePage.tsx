@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { fetchTimeline } from '../../api'
+import ApiImg from '../../components/ApiImg'
 import AppShell from '../../components/AppShell'
 import PageHeader from '../../components/PageHeader'
 import { useLoad } from '../../hooks/useLoad'
@@ -111,7 +112,9 @@ export default function TimelinePage() {
                           </span>
                         )}
                       </span>
-                      <span className="tl-photo">{url && <img src={url} alt="" />}</span>
+                      <span className="tl-photo">
+                        <ApiImg src={url} />
+                      </span>
                     </span>
                   ) : (
                     <span className="tl-body t-body">{e.animalName}</span>

@@ -24,7 +24,8 @@ import {
   type TimelineEntry,
   type UploadResult,
 } from './api'
-import { getSession } from './auth'
+import type { Area } from './config/areas'
+import { getSession } from './session'
 import { getAiMode } from './dev/aiOverride'
 import { isOnCampus, MAX_ACCURACY_M, SIGHTING_TTL_MS, zoneFeatures } from './config/campus'
 import { distanceToPolygonEdgeM, pointInPolygon } from './geo/polygon'
@@ -87,8 +88,8 @@ function findZone(fix: Fix) {
 
 export async function uploadSighting(_image: Blob, fix: Fix, _capturedAt: Date): Promise<UploadResult> {
   await delay(600)
-  if (fix.accuracy > MAX_ACCURACY_M) throw new ApiError(422, 'LOW_ACCURACY', '위치 정확도가 낮아요. 잠시 후 다시 시도해 주세요')
-  if (!isOnCampus(fix)) throw new ApiError(403, 'OUT_OF_CAMPUS', '현재 대구캠퍼스(산격동)에서만 이용할 수 있어요')
+  if (fix.accuracy > MAX_ACCURACY_M) throw new ApiError(422, 'GPS_INACCURATE', '위치 정확도가 낮아요. 하늘이 보이는 곳에서 잠시 후 다시 시도해 주세요')
+  if (!isOnCampus(fix)) throw new ApiError(403, 'LOCATION_CHECK_FAILED', '현재 대구캠퍼스(산격동)에서만 이용할 수 있어요')
 
   const zone = findZone(fix)
   const s: MockSighting = { id: Date.now(), zone_id: zone.properties.zone_id, created_at: Date.now(), animal: null } // AI 판별 전
@@ -123,6 +124,10 @@ export async function fetchMapSightings(): Promise<MapResponse> {
     sightings: items.map((i) => ({ id: i.id, seen_at: new Date(i.created_at).toISOString(), animal: i.animal })),
   }))
   return { generated_at: new Date(now).toISOString(), ttl_seconds: SIGHTING_TTL_MS / 1000, zones }
+}
+
+export async function fetchAreas(): Promise<Area[]> {
+  return zoneFeatures.map((f, i) => ({ id: i + 1, name: f.properties.name, polygon: f.geometry.coordinates }))
 }
 
 // ───────── 도감 개체 (목) ─────────
