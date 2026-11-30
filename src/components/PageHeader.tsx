@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import backIcon from '../assets/icons/back.svg'
-import backActiveIcon from '../assets/icons/back-active.svg'
 import IconButton from './IconButton'
 
 interface Props {
@@ -17,7 +16,7 @@ export default function PageHeader({ title, onBack, left, right }: Props) {
     <header className="page-header glass">
       <div className="page-header-side left">
         {onBack ? (
-          <IconButton icon={backIcon} activeIcon={backActiveIcon} label="뒤로" onClick={onBack} className="back" />
+          <IconButton icon={backIcon} label="뒤로" onClick={onBack} className="back" />
         ) : (
           left
         )}

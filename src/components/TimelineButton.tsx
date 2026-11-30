@@ -11,7 +11,7 @@ export default function TimelineButton({ className = '' }: { className?: string 
   const navigate = useNavigate()
   return (
     <>
-      <IconButton icon={timeline} activeIcon={timelineActive} label="사진 타임라인" size={51} className={`timeline-btn ${className}`} onClick={() => setOpen(true)} />
+      <IconButton icon={timeline} label="사진 타임라인" size={51} className={`timeline-btn ${className}`} onClick={() => setOpen(true)} />
       {open && (
         <ConfirmDialog
           icon={<img src={timelineActive} width={51} height={51} alt="" />}

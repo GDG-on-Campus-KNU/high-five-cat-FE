@@ -223,14 +223,16 @@ h1, h2, h3, p { margin: 0; }
 .page-header-side { position: absolute; bottom: 8px; height: 40px; display: flex; align-items: center; }
 .page-header-side.left { left: 14px; }
 .page-header-side.right { right: 14px; }
-.icon-btn.back img { width: 10px; height: 18px; }
+.icon-btn.back .mask-icon { width: 10px !important; height: 18px !important; }
 
-/* 기본/누름 아이콘 교체 (IconButton, 네비) */
-.icon-btn { background: none; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; min-width: 44px; min-height: 40px; }
-.icon-btn img, .nav-icon img { grid-area: 1 / 1; }
-.icon-btn .icon-active, .nav-icon .icon-active { visibility: hidden; }
-.icon-btn:active .icon-default, .nav-item:active .icon-default { visibility: hidden; }
-.icon-btn:active .icon-active, .nav-item:active .icon-active { visibility: visible; }
+/* 단색 아이콘 (MaskIcon): 색은 color를 따름. 누름 상태는 색만 바꿈
+   (이미지 교체·visibility 전환은 iOS 사파리에서 첫 탭이 호버로 처리돼 두 번 눌러야 함) */
+.mask-icon {
+  display: block; flex: none; background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.icon-btn { background: none; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; min-width: 44px; min-height: 40px; color: var(--sub3); }
+.icon-btn:active, .nav-item:active { color: var(--point); }
 
 /* ===== 1.1.1 계정 인증 ===== */
 .auth {
@@ -293,8 +295,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--sub3); text-decoration: none;
 }
 .nav-item.on { color: var(--point); }
-.nav-icon { display: grid; width: 32px; height: 32px; }
-.nav-icon img { width: 32px; height: 32px; }
+
 
 /* ===== 공통 버튼 (테두리형) ===== */
 .btn-outline {
