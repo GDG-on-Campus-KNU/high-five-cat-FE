@@ -312,16 +312,13 @@ export interface TimelineEntry {
   animalId: number | null
   animalName: string
   zoneName: string
-  photographer: string
-  byMe: boolean
   photoUrl?: string
 }
 
-/** 그날의 목격 (시간순). 실제 BE: 도감의 내 사진으로 구성 (TODO(BE): 다른 사람 기록은 API 없음) */
+/** 2.3.3 사진 타임라인: 그날 내가 찍은 사진 (시간순). 실제 BE: 도감 목록의 내 사진으로 구성 */
 export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
   if (USE_MOCK) return mock.fetchTimeline(date)
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
-  const me = getSession()?.name ?? '나'
   const [y, m, d] = date.split('-').map(Number)
   const start = new Date(y, m - 1, d).getTime() / 1000
   return list
@@ -334,8 +331,6 @@ export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
           animalId: a.animalId,
           animalName: a.name,
           zoneName: areaName(areas, p.locationId),
-          photographer: me,
-          byMe: true,
           photoUrl: encyclopediaImage(p.imageId),
         })),
     )

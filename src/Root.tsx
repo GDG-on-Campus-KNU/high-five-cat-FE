@@ -35,7 +35,7 @@ const SPLASH_MIN_MS = 1500 // 로딩 화면 최소 노출 시간
  *   /capture/:sightingId     2.2.2 AI 판별 결과
  *   /capture/failed          2.2.5 인식 실패 (BE 업로드가 RECOGNITION_FAILED)
  *   /capture/:sightingId/existing/:animalId  2.2.4 기존 개체 사진 추가
- *   /dex                     2.3 동물 도감 (?filter=found|unfound)
+ *   /dex                     2.3 동물 도감 (?filter=found)
  *   /dex/:animalId           2.3.1 발견 개체 상세 / 2.3.2 미발견 개체
  *   /timeline                2.3.3 사진 타임라인
  *   /ranking                 2.4 랭킹

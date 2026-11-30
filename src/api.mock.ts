@@ -262,20 +262,18 @@ function seeded(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-const OTHER_USERS = ['knu_meow', 'paw_paw', 'birdwatch', 'campus_cat', 'nyang_lover']
-
 export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
   await delay()
   const [y, m, d] = date.split('-').map(Number)
   const dayStart = new Date(y, m - 1, d).getTime()
   const rand = seeded(y * 10000 + m * 100 + d)
-  const animals = allAnimals()
+  // 내가 발견한 개체로만 (타임라인은 내 촬영 기록)
+  const animals = allAnimals().filter((a) => me.found.includes(a.id))
   const zones = zoneFeatures.map((f) => f.properties.name)
 
-  const count = rand() < 0.25 ? 0 : 2 + Math.floor(rand() * 6) // 4일 중 하루는 기록 없음
+  const count = animals.length === 0 || rand() < 0.35 ? 0 : 1 + Math.floor(rand() * 4) // 기록 없는 날도 있음
   const seeds: TimelineEntry[] = Array.from({ length: count }, (_, i) => {
-    const a = animals[Math.floor(rand() * Math.min(animals.length, BASE_ANIMALS.length))]
-    const byMe = rand() < 0.3 && me.found.includes(a.id)
+    const a = animals[Math.floor(rand() * animals.length)]
     const minutes = 8 * 60 + Math.floor(rand() * 10 * 12) * 5 // 08:00 ~ 18:00, 5분 단위
     return {
       id: -(dayStart / 1000 + i),
@@ -283,8 +281,6 @@ export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
       animalId: a.id,
       animalName: a.name,
       zoneName: zones[Math.floor(rand() * zones.length)],
-      photographer: byMe ? myName() : OTHER_USERS[Math.floor(rand() * OTHER_USERS.length)],
-      byMe,
     }
   })
 
@@ -297,8 +293,6 @@ export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
       animalId: u.animal!.id ?? null,
       animalName: u.animal!.name,
       zoneName: names[u.zone_id] ?? u.zone_id,
-      photographer: myName(),
-      byMe: true,
     }))
 
   const now = Date.now()

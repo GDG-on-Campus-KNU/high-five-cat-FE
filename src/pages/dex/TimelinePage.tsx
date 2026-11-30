@@ -19,7 +19,7 @@ const fmtTime = (iso: string) => {
   return `${String(h % 12 || 12).padStart(2, '0')} : ${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 
-/** 2.3.3 사진 타임라인: 날짜를 고르면 그날의 목격을 시간순으로 */
+/** 2.3.3 사진 타임라인: 날짜를 고르면 그날 내가 찍은 사진을 시간순으로 */
 export default function TimelinePage() {
   const navigate = useNavigate()
   const days = useMemo(() => {
@@ -96,7 +96,6 @@ export default function TimelinePage() {
                       <span className="tl-text">
                         <span className="t-subtitle">{e.animalName}</span>
                         <span className="t-caption">{e.zoneName}</span>
-                        <span className="t-caption">{e.byMe ? '내가 촬영한 기록' : `${e.photographer} 님의 촬영 기록`}</span>
                         {e.animalId !== null && (
                           <span
                             className="tl-link t-caption"
