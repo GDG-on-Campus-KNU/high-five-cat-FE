@@ -602,13 +602,13 @@ h1, h2, h3, p { margin: 0; }
   position: absolute; left: -1px; top: -1px; width: 72px; height: 22px; border-radius: 8px 0 0 0;
   background: var(--sub3); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
 }
-.tl-body { display: block; padding: 34px 12px 14px; }
+.tl-body { display: flex; gap: 12px; padding: 34px 12px 14px 12px; }
 .tl-item.on .tl-card { border: 2px solid var(--point); color: var(--point); }
 .tl-item.on .tl-tab { background: var(--point); }
-.tl-item.on .tl-body { display: flex; gap: 12px; padding: 34px 12px 14px 12px; }
 .tl-text { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .tl-text .t-subtitle { margin-bottom: 4px; }
-.tl-link { margin-top: 6px; text-decoration: underline; cursor: pointer; }
+.tl-link { margin-top: 6px; text-decoration: underline; }
+div.tl-card { cursor: default; }
 .tl-photo { flex: none; width: 78px; height: 104px; margin-top: -12px; background: var(--sub2); overflow: hidden; }
 .tl-photo img { width: 100%; height: 100%; object-fit: cover; }
 

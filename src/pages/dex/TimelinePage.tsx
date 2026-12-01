@@ -19,7 +19,7 @@ const fmtTime = (iso: string) => {
   return `${String(h % 12 || 12).padStart(2, '0')} : ${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 
-/** 2.3.3 사진 타임라인: 날짜를 고르면 그날 내가 찍은 사진을 시간순으로 */
+/** 2.3.3 사진 타임라인: 날짜를 고르면 그날 내가 찍은 사진·위치를 시간순으로 모두 펼쳐 보여줌. 카드를 누르면 도감 상세로 */
 export default function TimelinePage() {
   const navigate = useNavigate()
   const days = useMemo(() => {
@@ -27,7 +27,6 @@ export default function TimelinePage() {
     return Array.from({ length: DAYS_BACK + 1 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - DAYS_BACK + i))
   }, [])
   const [selected, setSelected] = useState(days[days.length - 1])
-  const [openId, setOpenId] = useState<number | null>(null)
   const { data, error } = useLoad(() => fetchTimeline(ymd(selected)), [ymd(selected)])
   const selectedRef = useRef<HTMLButtonElement>(null)
 
@@ -35,11 +34,6 @@ export default function TimelinePage() {
   useEffect(() => {
     selectedRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [selected])
-
-  // 날짜가 바뀌면 첫 기록을 펼쳐 둠 (시안)
-  useEffect(() => {
-    setOpenId(data?.[0]?.id ?? null)
-  }, [data])
 
   return (
     <AppShell withNav pattern="none">
@@ -82,43 +76,34 @@ export default function TimelinePage() {
       ) : (
         <ol className="timeline">
           {data?.map((e) => {
-            const open = e.id === openId
             const url = getCaptured(e.id)?.url ?? e.photoUrl
+            const body = (
+              <>
+                <span className="tl-tab" aria-hidden />
+                <span className="tl-body">
+                  <span className="tl-text">
+                    <span className="t-subtitle">{e.animalName}</span>
+                    <span className="t-caption">{e.zoneName}</span>
+                    {e.animalId !== null && <span className="tl-link t-caption">도감에서 보기 ›</span>}
+                  </span>
+                  <span className="tl-photo">
+                    <ApiImg src={url} />
+                  </span>
+                </span>
+              </>
+            )
             return (
-              <li key={e.id} className={`tl-item${open ? ' on' : ''}`}>
+              <li key={e.id} className="tl-item on">
                 <time className="tl-time t-caption" dateTime={e.seenAt}>
                   {fmtTime(e.seenAt)}
                 </time>
-                <button className="tl-card" aria-expanded={open} onClick={() => setOpenId(open ? null : e.id)}>
-                  <span className="tl-tab" aria-hidden />
-                  {open ? (
-                    <span className="tl-body">
-                      <span className="tl-text">
-                        <span className="t-subtitle">{e.animalName}</span>
-                        <span className="t-caption">{e.zoneName}</span>
-                        {e.animalId !== null && (
-                          <span
-                            className="tl-link t-caption"
-                            role="link"
-                            tabIndex={0}
-                            onClick={(ev) => {
-                              ev.stopPropagation()
-                              navigate(`/dex/${e.animalId}`)
-                            }}
-                            onKeyDown={(ev) => ev.key === 'Enter' && navigate(`/dex/${e.animalId}`)}
-                          >
-                            도감에서 보기 ›
-                          </span>
-                        )}
-                      </span>
-                      <span className="tl-photo">
-                        <ApiImg src={url} />
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="tl-body t-body">{e.animalName}</span>
-                  )}
-                </button>
+                {e.animalId !== null ? (
+                  <button className="tl-card" onClick={() => navigate(`/dex/${e.animalId}`)}>
+                    {body}
+                  </button>
+                ) : (
+                  <div className="tl-card">{body}</div>
+                )}
               </li>
             )
           })}

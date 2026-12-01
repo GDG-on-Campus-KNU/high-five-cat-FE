@@ -11,8 +11,8 @@ export interface Fix {
 
 export type GeoStatus =
   | 'idle' // 아직 요청 안 함 (권한 프롬프트를 띄우지 않은 상태)
-  | 'locating' // 요청했지만 아직 위치가 없거나 accuracy > 10m (BE 기준)
-  | 'ready' // accuracy ≤ 10m
+  | 'locating' // 요청했지만 아직 위치가 없거나 accuracy > MAX_ACCURACY_M (BE 기준)
+  | 'ready' // accuracy ≤ MAX_ACCURACY_M
   | 'denied' // 권한 거부 (err.code === 1)
   | 'unavailable' // 위치를 구할 수 없음 (err.code === 2)
   | 'unsupported' // geolocation 미지원
