@@ -1,16 +1,14 @@
 /**
- * API. 기본은 목데이터, 실제 BE를 붙일 땐 .env.local 에 VITE_USE_MOCK=false
+ * BE API (docs/API.md, GDG-on-Campus-KNU/high-five-cat)
  * BE 명세: POST /auth/google · /auth/signup, GET /auth/me, POST /image/upload, GET /image/list,
  *          GET /image/content/{id}, GET /area/list, GET /encyclopedia/list, GET /encyclopedia/{imageId}
  */
-import * as mock from './api.mock'
 import { campusZoneAt, type Area } from './config/areas'
 import { ringCenter } from './geo/polygon'
 import type { LatLng } from './geo/types'
 import type { Fix } from './hooks/useGeolocation'
 import { clearSession, getSession, getToken } from './session'
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 /** BE 주소. 비우면 같은 오리진(/api → vite proxy) */
 export const API_BASE: string = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
 
@@ -85,7 +83,6 @@ const unix = (sec: number) => new Date(sec * 1000).toISOString()
 /** GET /api/v1/area/list (한 번만 받아서 재사용) */
 let areasPromise: Promise<Area[]> | null = null
 export function fetchAreas(): Promise<Area[]> {
-  if (USE_MOCK) return mock.fetchAreas()
   areasPromise ??= request<{ features: { properties: { locationId: number; name: string }; geometry: { coordinates: [number, number][][] } }[] }>(
     '/api/v1/area/list',
   )
@@ -114,7 +111,6 @@ export interface UploadResult {
 const uploadedAnimal = new Map<number, number>()
 
 export async function uploadSighting(image: Blob, fix: Fix, capturedAt: Date): Promise<UploadResult> {
-  if (USE_MOCK) return mock.uploadSighting(image, fix, capturedAt)
   const form = new FormData()
   form.append('metadata', new Blob([JSON.stringify({ latitude: fix.lat, longitude: fix.lng, accuracy: fix.accuracy })], { type: 'application/json' }))
   form.append('image', image, 'capture.jpg')
@@ -136,14 +132,14 @@ export async function uploadSighting(image: Blob, fix: Fix, capturedAt: Date): P
 // ───────── 지도 (최근 1시간 공개 사진) ─────────
 export interface AnimalSummary {
   id?: number // 도감 개체 ID (상세 보기 이동용)
-  name: string // 예: 치즈
-  species: string // 예: 고양이
+  name: string // 예: 정문이
+  species?: string // 예: 고양이 (BE /image/list에는 없음)
 }
 
 export interface MapSighting {
   id: number
   seen_at: string
-  /** TODO(BE): /image/list에 개체 정보가 없음 → 실제 BE에선 항상 null */
+  /** 판별된 개체 (BE는 판별 성공한 사진만 저장하므로 항상 있음) */
   animal: AnimalSummary | null
   photoUrl?: string
 }
@@ -151,7 +147,7 @@ export interface MapSighting {
 export interface MapZone {
   zone_id: string
   zone_name: string
-  /** 핀 위치 (구역 중심). 없으면 zonePins 테이블 사용 */
+  /** 핀 위치 (구역 중심) */
   center?: LatLng
   count: number
   latest_seen_at: string
@@ -165,10 +161,9 @@ export interface MapResponse {
 }
 
 export async function fetchMapSightings(): Promise<MapResponse> {
-  if (USE_MOCK) return mock.fetchMapSightings()
   const [areas, images] = await Promise.all([
     fetchAreas(),
-    request<{ imageId: number; uploadedAt: number; locationId: number }[]>('/api/v1/image/list'),
+    request<{ imageId: number; uploadedAt: number; locationId: number; animalId: number; name: string }[]>('/api/v1/image/list'),
   ])
   const grouped = new Map<number, typeof images>()
   for (const img of images) grouped.set(img.locationId, [...(grouped.get(img.locationId) ?? []), img]) // 이미 최신순
@@ -183,7 +178,7 @@ export async function fetchMapSightings(): Promise<MapResponse> {
       sightings: items.map((i) => ({
         id: i.imageId,
         seen_at: unix(i.uploadedAt),
-        animal: null,
+        animal: { id: i.animalId, name: i.name },
         photoUrl: `${API_BASE}/api/v1/image/content/${i.imageId}`,
       })),
     }
@@ -200,14 +195,11 @@ export interface Animal {
 }
 
 export type Recognition =
-  | { status: 'pending' } // 분석 중 → 잠시 후 다시 조회
   | { status: 'failed' } // 동물 인식 실패
-  | { status: 'matched'; animal: Animal } // 기존 개체로 확신
-  | { status: 'candidates'; candidates: (Animal & { score: number })[] } // 후보 제시. 목 전용
+  | { status: 'matched'; animal: Animal } // 판별된 개체
 
-/** 실제 BE: 업로드 응답의 animalId로 도감에서 개체를 찾음 (후보 제시·신규 등록은 BE에 없음) */
+/** 업로드 응답의 animalId로 도감에서 개체를 찾음 */
 export async function fetchRecognition(sightingId: number): Promise<Recognition> {
-  if (USE_MOCK) return mock.fetchRecognition(sightingId)
   const list = await fetchEncyclopedia()
   const animalId = uploadedAnimal.get(sightingId) ?? list.find((a) => a.photos.some((p) => p.imageId === sightingId))?.animalId
   const a = list.find((x) => x.animalId === animalId)
@@ -215,9 +207,8 @@ export async function fetchRecognition(sightingId: number): Promise<Recognition>
   return { status: 'matched', animal: { id: a.animalId, name: a.name, species: a.species, photoUrl: encyclopediaImage(a.photos[0]?.imageId) } }
 }
 
-/** 기존 개체 도감에 사진 추가. 실제 BE는 업로드할 때 이미 연결하므로 할 일 없음 */
-export const identifySighting = (sightingId: number, animalId: number): Promise<void> =>
-  USE_MOCK ? mock.identifySighting(sightingId, animalId) : Promise.resolve()
+/** 기존 개체 도감에 사진 추가. BE가 업로드할 때 이미 연결하므로 할 일 없음 */
+export const identifySighting = (_sightingId: number, _animalId: number): Promise<void> => Promise.resolve()
 
 
 // ───────── 도감 (실제 BE) ─────────
@@ -288,13 +279,11 @@ export interface AnimalDetail extends DexAnimal {
 
 /** 도감: 전체 개체. 아직 발견 못 한 개체는 화면에서 ???로 표시 */
 export async function fetchDex(): Promise<DexAnimal[]> {
-  if (USE_MOCK) return mock.fetchDex()
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
   return list.map((a) => toDexAnimal(a, areas))
 }
 
 export async function fetchAnimal(id: number): Promise<AnimalDetail> {
-  if (USE_MOCK) return mock.fetchAnimal(id)
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
   const a = list.find((x) => x.animalId === id)
   if (!a || !a.discovered) {
@@ -316,9 +305,8 @@ export interface TimelineEntry {
   photoUrl?: string
 }
 
-/** 2.3.3 사진 타임라인: 그날 내가 찍은 사진 (시간순). 실제 BE: 도감 목록의 내 사진으로 구성 */
+/** 2.3.3 사진 타임라인: 그날 내가 찍은 사진 (시간순). 도감 목록의 내 사진으로 구성 */
 export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
-  if (USE_MOCK) return mock.fetchTimeline(date)
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
   const [y, m, d] = date.split('-').map(Number)
   const start = new Date(y, m - 1, d).getTime() / 1000
@@ -364,7 +352,6 @@ interface RankingRow {
 
 /** GET /api/v1/ranking/list — 도감 달성도순 · 누적 촬영순 두 목록 (인증 불필요) */
 export async function fetchRanking(): Promise<Ranking> {
-  if (USE_MOCK) return mock.fetchRanking()
   const r = await request<{ byDiscoveredCats: RankingRow[]; byUploadCount: RankingRow[] }>('/api/v1/ranking/list')
   const me = getSession()?.userId
   const map = (x: RankingRow): RankingEntry => ({
@@ -383,9 +370,8 @@ export interface MyStats {
   found: number
 }
 
-/** 실제 BE: 도감 목록에서 계산 */
+/** 도감 목록에서 계산 */
 export async function fetchMyStats(): Promise<MyStats> {
-  if (USE_MOCK) return mock.fetchMyStats()
   const list = await fetchEncyclopedia()
   return { shots: list.reduce((n, a) => n + a.photos.length, 0), found: list.filter((a) => a.discovered).length }
 }

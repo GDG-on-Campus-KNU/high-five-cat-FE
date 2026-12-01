@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { isOnCampus } from '../config/campus'
 import type { Fix, GeoStatus } from '../hooks/useGeolocation'
-import { AI_MODES, setAiMode, useAiMode } from './aiOverride'
 import { LOCATION_PRESETS, setLocationOverride, useLocationOverride } from './locationOverride'
 
 interface Props {
@@ -14,7 +13,6 @@ interface Props {
 /** 개발용: 위치를 버튼으로 바꿔가며 캠퍼스 판정/촬영 가능 여부 확인 */
 export default function LocationTestWidget({ status, position, canCapture, onLogout }: Props) {
   const override = useLocationOverride()
-  const aiMode = useAiMode()
   const [open, setOpen] = useState(false)
   const onCampus = position ? isOnCampus(position) : null
 
@@ -65,17 +63,6 @@ export default function LocationTestWidget({ status, position, canCapture, onLog
         <dt>촬영</dt>
         <dd className={canCapture ? 'ok' : 'ng'}>{canCapture ? '가능 ✓' : '불가 ✗'}</dd>
       </dl>
-
-      <div className="devw-head devw-sub">
-        <span className="t-caption">AI 판별 결과 (목)</span>
-      </div>
-      <div className="devw-presets">
-        {AI_MODES.map((m) => (
-          <button key={m.id} className={`devw-chip t-caption${aiMode === m.id ? ' on' : ''}`} onClick={() => setAiMode(m.id)}>
-            {m.label}
-          </button>
-        ))}
-      </div>
 
       {onLogout && (
         <button className="devw-chip devw-logout t-caption" onClick={onLogout}>

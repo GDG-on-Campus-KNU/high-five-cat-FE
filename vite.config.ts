@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
     server: {
       host: true, // 같은 Wi-Fi의 폰에서 접속
       allowedHosts: ['.trycloudflare.com', '.ngrok-free.app'],
-      // 목데이터 대신 실제 BE를 쓸 때(VITE_USE_MOCK=false)만 사용. FE·BE 같은 오리진 → CORS 불필요
+      // /api 요청을 BE로 넘김. FE·BE 같은 오리진 → CORS 불필요
       proxy: { '/api': { target: apiTarget, changeOrigin: true } },
     },
   }

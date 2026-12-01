@@ -35,7 +35,7 @@ export default function ZoneAnimalPage() {
               <PhotoFrame src={latest.photoUrl} alt="최근 목격 사진" />
               <div className="animal-meta">
                 <h2 className="t-title">{animal?.name ?? '동물 친구'}</h2>
-                <p className="t-subtitle animal-species">{animal?.species ?? `최근 1시간 ${zone.count}번 목격`}</p>
+                <p className="t-subtitle animal-species">최근 1시간 {zone.count}번 목격</p>
                 <p className="t-caption">최근 목격 • {zone.zone_name}</p>
               </div>
             </div>

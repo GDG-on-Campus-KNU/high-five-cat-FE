@@ -1,9 +1,7 @@
 /**
- * 인증.
- * - 실제 BE: Google 로그인(knu.ac.kr 계정) → POST /api/v1/auth/google → 가입 전이면 닉네임으로 /auth/signup
- * - 목 모드: 아이디/비밀번호 폼 (비밀번호가 "fail"이면 실패 화면 확인용)
+ * 인증: Google 로그인(knu.ac.kr 계정) → POST /api/v1/auth/google → 가입 전이면 닉네임으로 /auth/signup
  */
-import { ApiError, request, USE_MOCK } from './api'
+import { ApiError, request } from './api'
 import { clearSession, saveSession, type Session } from './session'
 
 export { getSession, type Session } from './session'
@@ -11,8 +9,6 @@ export { getSession, type Session } from './session'
 export class AuthError extends Error {}
 
 export const GOOGLE_CLIENT_ID: string | undefined = import.meta.env.VITE_GOOGLE_CLIENT_ID
-/** Google 로그인 화면을 쓸지 (실제 BE + 클라이언트 ID가 있을 때) */
-export const USE_GOOGLE_LOGIN = !USE_MOCK && !!GOOGLE_CLIENT_ID
 
 interface AuthUser {
   id: number
@@ -56,15 +52,6 @@ export async function signup(signupToken: string, nickname: string): Promise<Ses
   } catch (e) {
     throw authError(e)
   }
-}
-
-/** 목 모드 로그인 */
-export async function loginWithKnu(id: string, password: string): Promise<Session> {
-  await new Promise((r) => setTimeout(r, 700))
-  if (password === 'fail') throw new AuthError('계정 정보를 확인하고 다시 시도하세요')
-  const session: Session = { userId: id, name: id.split('@')[0] }
-  saveSession(session)
-  return session
 }
 
 export function logout() {

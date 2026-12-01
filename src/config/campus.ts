@@ -1,6 +1,5 @@
-// FE·BE가 같은 GeoJSON 파일(shared/)을 사용한다.
+// 캠퍼스 경계 (UX용 사전 판정. 구역은 BE /api/v1/area/list)
 import boundaryRaw from '@shared/campus_boundary.geojson?raw'
-import zonesRaw from '@shared/zones.geojson?raw'
 import { distanceToPolygonEdgeM, pointInPolygon, polygonsFromGeoJson } from '../geo/polygon'
 import type { LatLng } from '../geo/types'
 
@@ -11,13 +10,6 @@ export const SIGHTING_TTL_MS = 60 * 60 * 1000
 const campusPolygons = polygonsFromGeoJson(JSON.parse(boundaryRaw))
 if (campusPolygons.length !== 1) throw new Error('campus_boundary.geojson에는 Polygon이 1개 있어야 합니다')
 export const campusPolygon = campusPolygons[0]
-
-export interface ZoneFeature {
-  type: 'Feature'
-  properties: { zone_id: string; name: string; pin_px?: [number, number] }
-  geometry: { type: 'Polygon'; coordinates: [number, number][][] }
-}
-export const zoneFeatures: ZoneFeature[] = JSON.parse(zonesRaw).features
 
 /**
  * UX용 캠퍼스 판정 (최종 판단은 BE).

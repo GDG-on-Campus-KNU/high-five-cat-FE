@@ -1,49 +1,27 @@
-import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { fetchRecognition, type Recognition } from '../../api'
+import { fetchRecognition } from '../../api'
 import ApiImg from '../../components/ApiImg'
 import AppShell from '../../components/AppShell'
-import { josa } from '../../utils/josa'
 import BigPhotoFrame from '../../components/BigPhotoFrame'
 import ChoiceRow from '../../components/ChoiceRow'
-import { CircledNumber } from '../../components/icons'
 import PageHeader from '../../components/PageHeader'
 import WarningNote from '../../components/WarningNote'
+import { useLoad } from '../../hooks/useLoad'
 import { getCaptured } from '../../photoStore'
+import { josa } from '../../utils/josa'
 import RecognitionFailedPage from './RecognitionFailedPage'
 
-const POLL_MS = 1000
-
-/** 2.2.2 AI 판별 결과 (기존 개체 / 후보 제시), 실패면 2.2.5 */
+/**
+ * 2.2.2 AI 판별 결과 (기존 개체), 실패면 2.2.5.
+ * BE는 업로드 응답에서 바로 개체를 판별하므로 여기선 그 개체의 이름·사진만 불러온다.
+ */
 export default function AiResultPage() {
   const id = Number(useParams().sightingId)
   const navigate = useNavigate()
   const photo = getCaptured(id)
-  const [result, setResult] = useState<Recognition>({ status: 'pending' })
-  const [error, setError] = useState(false)
+  const { data: result, error } = useLoad(() => fetchRecognition(id), [id])
 
-  // 분석이 끝날 때까지 폴링
-  useEffect(() => {
-    let stop = false
-    let timer: ReturnType<typeof setTimeout>
-    const poll = () =>
-      fetchRecognition(id)
-        .then((r) => {
-          if (stop) return
-          setResult(r)
-          if (r.status === 'pending') timer = setTimeout(poll, POLL_MS)
-        })
-        .catch(() => !stop && setError(true))
-    poll()
-    return () => {
-      stop = true
-      clearTimeout(timer)
-    }
-  }, [id])
-
-  if (result.status === 'failed') return <RecognitionFailedPage />
-
-  const toExisting = (animalId: number) => navigate(`/capture/${id}/existing/${animalId}`)
+  if (result?.status === 'failed') return <RecognitionFailedPage />
 
   return (
     <AppShell pattern="none" withNav>
@@ -53,12 +31,12 @@ export default function AiResultPage() {
 
         {error ? (
           <p className="result-title t-body">판별 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-        ) : result.status === 'pending' ? (
+        ) : !result ? (
           <p className="result-title t-body" role="status">
             <span className="ai-chip">AI 분석</span>
             어떤 친구인지 확인하고 있어요...
           </p>
-        ) : result.status === 'matched' ? (
+        ) : (
           <>
             <p className="result-title t-body">
               <span className="ai-chip">AI 분석</span>
@@ -66,30 +44,15 @@ export default function AiResultPage() {
             </p>
             <div className="choices">
               <ChoiceRow
-                leading={<span className="choice-avatar"><ApiImg src={result.animal.photoUrl} /></span>}
+                leading={
+                  <span className="choice-avatar">
+                    <ApiImg src={result.animal.photoUrl} />
+                  </span>
+                }
                 title={result.animal.name}
                 description="동물 친구를 다시 만나러 가볼까요?"
-                onClick={() => toExisting(result.animal.id)}
+                onClick={() => navigate(`/capture/${id}/existing/${result.animal.id}`)}
               />
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="result-title t-body">
-              <span className="ai-chip">AI 분석</span>
-              유사한 동물을 찾았어요
-            </p>
-            <div className="choices">
-              {result.candidates.map((c, i) => (
-                <ChoiceRow
-                  key={c.id}
-                  leading={<CircledNumber n={i + 1} />}
-                  title={c.name}
-                  description={i === 0 ? '일치 가능성이 높은 기존 개체' : '도감에 등록된 기존 개체'}
-                  highlighted={i === 0}
-                  onClick={() => toExisting(c.id)}
-                />
-              ))}
             </div>
           </>
         )}

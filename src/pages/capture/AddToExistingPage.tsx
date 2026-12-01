@@ -23,8 +23,7 @@ export default function AddToExistingPage() {
   // 선택한 개체 정보 (판별 결과에서 다시 찾음)
   useEffect(() => {
     fetchRecognition(id).then((r) => {
-      const list = r.status === 'matched' ? [r.animal] : r.status === 'candidates' ? r.candidates : []
-      setAnimal(list.find((a) => a.id === animalId) ?? null)
+      setAnimal(r.status === 'matched' && r.animal.id === animalId ? r.animal : null)
     })
   }, [id, animalId])
 
@@ -46,7 +45,7 @@ export default function AddToExistingPage() {
       <div className="result">
         <BigPhotoFrame src={photo?.url} alt="촬영한 사진" />
         <div className="register-intro">
-          <h2 className="t-title">{animal ? `${animal.name} • ${animal.species}` : '...'}</h2>
+          <h2 className="t-title">{animal?.name ?? '...'}</h2>
           <p className="t-caption">선택한 개체</p>
         </div>
         <dl className="register-fields readonly">

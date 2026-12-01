@@ -547,7 +547,6 @@ h1, h2, h3, p { margin: 0; }
 .big-frame.unknown .big-frame-photo { border: 0; background: var(--point-80); display: grid; place-items: center; }
 .big-frame.unknown .big-frame-photo span { color: var(--main); font-size: 110px; font-weight: 500; line-height: 1; }
 .detail-head { margin-top: 26px; display: flex; align-items: center; gap: 10px; }
-.detail-head .ai-chip { padding: 2px 18px; font-size: 14px; }
 .detail-sub { margin-top: 8px; }
 .photo-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; }
 .photo-grid .notch-card { aspect-ratio: 1; }

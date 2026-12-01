@@ -52,7 +52,7 @@ export default function DexPage() {
               <button className="dex-card" onClick={() => navigate(`/dex/${a.id}`)}>
                 <NotchCard variant={a.discovered ? 'found' : 'unknown'} src={a.photoUrl} alt={a.discovered ? a.name : ''} />
                 <span className="t-subtitle">{a.discovered ? a.name : '???'}</span>
-                <span className="t-caption">{a.discovered ? `${a.species} • 발견` : '미발견 개체'}</span>
+                <span className="t-caption">{a.discovered ? '발견' : '미발견 개체'}</span>
               </button>
             </li>
           ))}

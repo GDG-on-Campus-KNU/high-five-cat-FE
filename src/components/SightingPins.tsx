@@ -5,7 +5,6 @@ import pinHalfday from '../assets/icons/sighting-pin-halfday.svg'
 import pinFresh from '../assets/icons/sighting-pin.svg'
 import { SIGHTING_TTL_MS } from '../config/campus'
 import { projection } from '../map/projection'
-import { ZONE_PIN_PX } from '../map/zonePins'
 
 interface Props {
   zones: MapZone[]
@@ -32,8 +31,8 @@ export default function SightingPins({ zones, now, scale }: Props) {
   return (
     <g>
       {zones.map((z) => {
-        // 목 구역은 zonePins 테이블(pin_px 보정 포함), BE 구역은 중심점 투영
-        const at = ZONE_PIN_PX[z.zone_id] ?? (z.center && projection.toPixel(z.center))
+        // 핀 위치 = BE 구역의 중심점
+        const at = z.center && projection.toPixel(z.center)
         if (!at) return null
         const href = pinFor(now - Date.parse(z.latest_seen_at))
         if (!href) return null
