@@ -112,7 +112,8 @@ const uploadedAnimal = new Map<number, number>()
 
 export async function uploadSighting(image: Blob, fix: Fix, capturedAt: Date): Promise<UploadResult> {
   const form = new FormData()
-  form.append('metadata', new Blob([JSON.stringify({ latitude: fix.lat, longitude: fix.lng, accuracy: fix.accuracy })], { type: 'application/json' }))
+  // BE는 metadata를 텍스트 폼 필드로 읽음. Blob으로 넣으면 파일(filename="blob")로 전송돼 INVALID_UPLOAD
+  form.append('metadata', JSON.stringify({ latitude: fix.lat, longitude: fix.lng, accuracy: fix.accuracy }))
   form.append('image', image, 'capture.jpg')
   const [res, areas] = await Promise.all([
     request<{ imageId: number; animalId: number }>('/api/v1/image/upload', { method: 'POST', body: form }),

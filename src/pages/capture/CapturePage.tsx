@@ -108,7 +108,7 @@ export default function CapturePage() {
   }
 
   return (
-    <AppShell pattern="capture" withNav>
+    <AppShell pattern="capture" fullscreen>
       <PageHeader title="사진 촬영" />
 
       <div className="capture">
