@@ -82,7 +82,9 @@ export default function TimelinePage() {
                 <span className="tl-tab" aria-hidden />
                 <span className="tl-body">
                   <span className="tl-text">
-                    <span className="t-subtitle">{e.animalName}</span>
+                    <span className="t-subtitle">
+                      {e.animalName} #{e.no}
+                    </span>
                     <span className="t-caption">{e.zoneName}</span>
                     {e.animalId !== null && <span className="tl-link t-caption">도감에서 보기 ›</span>}
                   </span>

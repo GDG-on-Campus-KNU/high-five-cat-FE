@@ -301,6 +301,8 @@ export async function fetchAnimal(id: number): Promise<AnimalDetail> {
 
 export interface TimelineEntry {
   id: number
+  /** 이 동물을 내가 몇 번째로 찍은 사진인지 (가장 오래된 사진이 1) */
+  no: number
   seenAt: string
   animalId: number | null
   animalName: string
@@ -313,20 +315,27 @@ export async function fetchTimeline(date: string): Promise<TimelineEntry[]> {
   const [list, areas] = await Promise.all([fetchEncyclopedia(), fetchAreas().catch(() => [] as Area[])])
   const [y, m, d] = date.split('-').map(Number)
   const start = new Date(y, m - 1, d).getTime() / 1000
-  return list
+  // 동물마다 내 사진을 오래된 순으로 번호 매김 (공삼이 #1 = 공삼이를 처음 찍은 사진)
+  const all = list
     .flatMap((a) =>
-      a.photos
-        .filter((p) => p.uploadedAt >= start && p.uploadedAt < start + 86400)
-        .map((p) => ({
-          id: p.imageId,
-          seenAt: unix(p.uploadedAt),
-          animalId: a.animalId,
-          animalName: a.name,
-          zoneName: areaName(areas, p.locationId),
-          photoUrl: encyclopediaImage(p.imageId),
-        })),
+      [...a.photos]
+        .sort((x, y2) => x.uploadedAt - y2.uploadedAt || x.imageId - y2.imageId)
+        .map((p, i) => ({ a, p, no: i + 1 })),
     )
-    .sort((x, y2) => x.seenAt.localeCompare(y2.seenAt))
+    .sort((x, y2) => x.p.uploadedAt - y2.p.uploadedAt || x.p.imageId - y2.p.imageId)
+  return all
+    .map(({ a, p, no }) => ({
+      id: p.imageId,
+      no,
+      seenAt: unix(p.uploadedAt),
+      uploadedAt: p.uploadedAt,
+      animalId: a.animalId,
+      animalName: a.name,
+      zoneName: areaName(areas, p.locationId),
+      photoUrl: encyclopediaImage(p.imageId),
+    }))
+    .filter((e) => e.uploadedAt >= start && e.uploadedAt < start + 86400)
+    .map(({ uploadedAt: _, ...e }) => e)
 }
 
 export type RankingKind = 'dex' | 'shots'
