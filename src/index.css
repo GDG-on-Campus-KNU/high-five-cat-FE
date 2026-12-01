@@ -383,6 +383,14 @@ h1, h2, h3, p { margin: 0; }
 }
 .viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .viewfinder video.mirrored { transform: scaleX(-1); }
+.viewfinder-guide {
+  position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1; transform: translateY(-50%);
+  border: 2px solid rgb(255 255 255 / .85); border-radius: 12px;
+  box-shadow: 0 0 0 999px rgb(0 0 0 / .28); /* 바깥(AI가 안 보는 부분)을 살짝 어둡게 */
+  pointer-events: none;
+}
+.viewfinder-flash { position: absolute; inset: 0; background: #fff; animation: flash .25s ease-out forwards; pointer-events: none; }
+@keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 .viewfinder-msg { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0; padding: 10px 14px; border-radius: 14px; text-align: center; }
 .capture-controls {
   flex: none; margin-top: clamp(16px, 4dvh, 42px); padding: 0 4px;
@@ -446,6 +454,7 @@ h1, h2, h3, p { margin: 0; }
 .register-fields.readonly .field { display: flex; align-items: center; justify-content: space-between; }
 .register-fields.readonly dd { margin: 0; font-size: 14px; font-weight: 400; color: var(--sub2); }
 .register-submit { margin-top: 56px; width: 100%; }
+.result-retry { width: 100%; margin-top: 20px; }
 
 /* ===== 2.2.5 인식 실패 ===== */
 .failed {

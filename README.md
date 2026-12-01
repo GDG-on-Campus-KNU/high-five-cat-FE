@@ -97,9 +97,8 @@ shared/
 | `/` | 2 홈 지도 |
 | `/zone/:zoneId` | 2.1.2 구역별 동물 정보 |
 | `/capture` | 2.2 사진 촬영 |
-| `/capture/:imageId` | 2.2.2 AI 판별 결과 |
+| `/capture/:imageId` | 2.2.2 AI 판별 결과, 2.2.5 인식 실패 (셔터 직후엔 임시 음수 ID로 열고 업로드를 기다림) |
 | `/capture/:imageId/existing/:animalId` | 2.2.4 기존 개체에 사진 추가 |
-| `/capture/failed` | 2.2.5 인식 실패 |
 | `/dex`, `/dex/:animalId` | 2.3 동물 도감, 2.3.1 개체 상세, 2.3.2 미발견 개체 |
 | `/timeline` | 2.3.3 사진 타임라인 |
 | `/ranking` | 2.4 랭킹 |

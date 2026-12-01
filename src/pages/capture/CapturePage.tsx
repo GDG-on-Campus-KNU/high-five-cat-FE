@@ -1,28 +1,52 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ApiError, uploadSighting } from '../../api'
+import { uploadSighting } from '../../api'
 import AppShell from '../../components/AppShell'
 import { FlipCameraIcon } from '../../components/icons'
 import PageHeader from '../../components/PageHeader'
 import { MAX_ACCURACY_M } from '../../config/campus'
 import { OUT_OF_CAMPUS_MSG, useMain } from '../../layouts/MainLayout'
-import { getLastPhotoUrl, saveCaptured } from '../../photoStore'
+import { getLastPhotoUrl, saveCaptured, setPendingUpload } from '../../photoStore'
 
-const MAX_EDGE = 2048 // 업로드 용량 절약 (BE에서 다시 정규화)
+/**
+ * BE는 사진을 가운데 정사각형으로 잘라 AI(512px)와 도감(최대 2048px)에 쓴다.
+ * → 화면에 보이는 영역의 가운데 정사각형을 미리 잘라 보내면 용량이 줄고, 화면의 가이드와 AI가 보는 영역이 같아진다.
+ */
+const UPLOAD_SIDE = 1280
+const FLASH_MS = 120
+
+/** 영상에서 뷰파인더에 보이는 영역(object-fit: cover)의 가운데 정사각형을 잘라 JPEG로 */
+function captureSquare(v: HTMLVideoElement, viewAspect: number): Promise<Blob | null> {
+  const w = v.videoWidth
+  const h = v.videoHeight
+  // 화면에 보이는 영역
+  const visW = w / h > viewAspect ? h * viewAspect : w
+  const visH = w / h > viewAspect ? h : w / viewAspect
+  const side = Math.min(visW, visH)
+  const sx = (w - side) / 2
+  const sy = (h - side) / 2
+  const out = Math.min(UPLOAD_SIDE, Math.round(side))
+  const canvas = document.createElement('canvas')
+  canvas.width = out
+  canvas.height = out
+  canvas.getContext('2d')!.drawImage(v, sx, sy, side, side, 0, 0, out, out)
+  return new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.88))
+}
 
 /**
  * 2.2 사진 촬영.
  * 갤러리 업로드를 막기 위해 <input type="file"> 대신 getUserMedia로 카메라를 직접 띄우고 canvas로 캡처.
- * 셔터를 누른 순간의 위치를 같이 업로드 → AI 판별 결과 화면으로 이동.
+ * 셔터를 누르면 바로 결과 화면으로 넘어가고(찰칵), 업로드·AI 판별은 거기서 이어서 기다린다.
  */
 export default function CapturePage() {
   const navigate = useNavigate()
-  const { geo, onCampus, canCapture, showDeniedGuide, showToast, reloadZones } = useMain()
+  const { geo, onCampus, canCapture, showDeniedGuide, reloadZones } = useMain()
   const video = useRef<HTMLVideoElement>(null)
+  const finder = useRef<HTMLDivElement>(null)
   const [facing, setFacing] = useState<'environment' | 'user'>('environment')
   const [camError, setCamError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
-  const [uploading, setUploading] = useState(false)
+  const [shooting, setShooting] = useState(false)
   const lastPhoto = getLastPhotoUrl()
 
   // 위치: 아직 요청 전이면 지금 요청 (촬영 탭을 누른 직후라 사용자 동작 맥락)
@@ -83,28 +107,25 @@ export default function CapturePage() {
   const shoot = async () => {
     const v = video.current
     const fix = geo.getLatest()
-    if (!v || !v.videoWidth || !fix || !canCapture || fix.accuracy > MAX_ACCURACY_M || uploading) return
+    if (!v || !v.videoWidth || !fix || !canCapture || fix.accuracy > MAX_ACCURACY_M || shooting) return
+    setShooting(true) // 플래시 + 중복 탭 방지
     const capturedAt = new Date()
-    const k = Math.min(1, MAX_EDGE / Math.max(v.videoWidth, v.videoHeight))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(v.videoWidth * k)
-    canvas.height = Math.round(v.videoHeight * k)
-    canvas.getContext('2d')!.drawImage(v, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.9))
-    if (!blob) return
+    const rect = finder.current?.getBoundingClientRect()
+    const blob = await captureSquare(v, rect ? rect.width / rect.height : 3 / 4)
+    if (!blob) return setShooting(false)
 
-    setUploading(true)
-    try {
-      const res = await uploadSighting(blob, fix, capturedAt)
-      reloadZones()
-      saveCaptured(res.sighting_id, { url: URL.createObjectURL(blob), zoneName: res.zone_name, capturedAt })
-      navigate(`/capture/${res.sighting_id}`)
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'RECOGNITION_FAILED') return navigate('/capture/failed')
-      if (e instanceof ApiError && e.code === 'LOCATION_CHECK_FAILED') return navigate('/gps', { replace: true })
-      showToast(e instanceof ApiError ? e.message : '업로드에 실패했어요. 네트워크를 확인해 주세요.')
-      setUploading(false)
-    }
+    const url = URL.createObjectURL(blob)
+    const tempId = -Date.now()
+    saveCaptured(tempId, { url, zoneName: '', capturedAt })
+    setPendingUpload(
+      tempId,
+      uploadSighting(blob, fix, capturedAt).then((res) => {
+        saveCaptured(res.sighting_id, { url, zoneName: res.zone_name, capturedAt })
+        reloadZones()
+        return res
+      }),
+    )
+    setTimeout(() => navigate(`/capture/${tempId}`), FLASH_MS)
   }
 
   return (
@@ -112,7 +133,7 @@ export default function CapturePage() {
       <PageHeader title="사진 촬영" />
 
       <div className="capture">
-        <div className="viewfinder">
+        <div className="viewfinder" ref={finder}>
           <video
             ref={video}
             playsInline
@@ -121,9 +142,10 @@ export default function CapturePage() {
             onLoadedMetadata={() => setReady(true)}
             className={facing === 'user' ? 'mirrored' : ''}
           />
-          {(camError || blockReason || uploading) && (
-            <p className="viewfinder-msg glass t-body">{uploading ? '사진을 올리고 있어요...' : (camError ?? blockReason)}</p>
-          )}
+          {/* AI가 보는 영역 (가운데 정사각형) */}
+          <div className="viewfinder-guide" aria-hidden />
+          {shooting && <div className="viewfinder-flash" aria-hidden />}
+          {(camError || blockReason) && <p className="viewfinder-msg glass t-body">{camError ?? blockReason}</p>}
         </div>
 
         <div className="capture-controls">
@@ -131,7 +153,7 @@ export default function CapturePage() {
           <button
             className="shutter-btn"
             onClick={shoot}
-            disabled={!ready || !canCapture || uploading}
+            disabled={!ready || !canCapture || shooting}
             aria-label="촬영"
           >
             <span />

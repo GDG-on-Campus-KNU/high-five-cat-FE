@@ -46,6 +46,8 @@ const ERRORS: Record<number, [string, string]> = {
 
 export async function toApiError(res: Response): Promise<ApiError> {
   const body = await res.json().catch(() => null)
+  // 코드 3이라도 502면 AI 서버 문제 (사진 탓이 아님)
+  if (body?.code === 3 && res.status === 502) return new ApiError(502, 'AI_UNAVAILABLE', 'AI 서버가 응답하지 않아요. 잠시 후 다시 촬영해 주세요')
   const known = typeof body?.code === 'number' ? ERRORS[body.code] : undefined
   if (known) return new ApiError(res.status, known[0], known[1])
   if (res.status === 422) return new ApiError(422, 'VALIDATION_ERROR', '입력값을 확인해 주세요')
