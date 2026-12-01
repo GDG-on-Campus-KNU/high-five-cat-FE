@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { fetchAnimal } from '../../api'
+import { fetchAnimal, type AnimalPhoto } from '../../api'
 import AppShell from '../../components/AppShell'
 import BigPhotoFrame from '../../components/BigPhotoFrame'
 import NotchCard from '../../components/NotchCard'
 import PageHeader from '../../components/PageHeader'
+import PhotoViewer from '../../components/PhotoViewer'
 import TimelineButton from '../../components/TimelineButton'
 import { useLoad } from '../../hooks/useLoad'
 import { getCaptured } from '../../photoStore'
@@ -18,6 +20,7 @@ export default function AnimalDetailPage() {
   const id = Number(useParams().animalId)
   const navigate = useNavigate()
   const { data: a, error } = useLoad(() => fetchAnimal(id), [id])
+  const [viewing, setViewing] = useState<AnimalPhoto | null>(null)
 
   if (a && !a.discovered) {
     return (
@@ -79,7 +82,13 @@ export default function AnimalDetailPage() {
               <ul className="photo-grid">
                 {a?.photos.map((p) => (
                   <li key={p.id}>
-                    <NotchCard variant={p.byMe ? 'found' : 'unknown'} src={p.byMe ? photoUrl(p) : undefined} alt={`${a.name} 목격 사진`} />
+                    {p.byMe ? (
+                      <button className="photo-grid-btn" aria-label={`${a.name} #${p.no} 크게 보기`} onClick={() => setViewing(p)}>
+                        <NotchCard variant="found" src={photoUrl(p)} alt={`${a.name} #${p.no}`} />
+                      </button>
+                    ) : (
+                      <NotchCard variant="unknown" />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -88,6 +97,15 @@ export default function AnimalDetailPage() {
         )}
       </div>
       <TimelineButton className="floating-timeline" />
+      {viewing && a && (
+        <PhotoViewer
+          src={photoUrl(viewing)}
+          title={`${a.name} #${viewing.no}`}
+          seenAt={viewing.seenAt}
+          zoneName={viewing.zoneName}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </AppShell>
   )
 }

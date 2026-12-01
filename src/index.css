@@ -565,6 +565,14 @@ h1, h2, h3, p { margin: 0; }
 .detail-sub { margin-top: 8px; }
 .photo-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; }
 .photo-grid .notch-card { aspect-ratio: 1; }
+.photo-grid-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.photo-grid-btn:active .notch-card { transform: scale(.97); }
+
+/* 목격 사진 크게 보기 */
+.photo-viewer { width: 100%; max-width: 357px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.photo-viewer .big-frame { width: min(100%, calc(62dvh * 357 / 484)); }
+.photo-viewer-info { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.photo-viewer-close { width: 100%; max-width: 160px; height: 46px; }
 .unknown-text { margin-top: 44px; text-align: center; display: flex; flex-direction: column; gap: 22px; }
 
 /* ===== 2.3.3 사진 타임라인 ===== */

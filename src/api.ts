@@ -274,6 +274,10 @@ export interface AnimalPhoto {
   url?: string
   /** 내가 찍은 사진만 보이고, 나머지는 ?로 표시 */
   byMe: boolean
+  /** 이 동물을 내가 몇 번째로 찍은 사진인지 (가장 오래된 사진이 1) */
+  no: number
+  /** 찍은 구역 이름 */
+  zoneName: string
 }
 
 export interface AnimalDetail extends DexAnimal {
@@ -293,9 +297,18 @@ export async function fetchAnimal(id: number): Promise<AnimalDetail> {
     // 미발견 (또는 없는 개체)
     return { id, name: '', species: '', discovered: false, firstFinder: '', trait: '', firstFoundAt: '', sightingCount: 0, zoneName: '', photos: [] }
   }
+  // 타임라인과 같은 기준으로 번호 (오래된 순, 같은 시각이면 ID 순)
+  const order = [...a.photos].sort((x, y) => x.uploadedAt - y.uploadedAt || x.imageId - y.imageId).map((p) => p.imageId)
   return {
     ...toDexAnimal(a, areas),
-    photos: a.photos.map((p) => ({ id: p.imageId, seenAt: unix(p.uploadedAt), url: encyclopediaImage(p.imageId), byMe: true })),
+    photos: a.photos.map((p) => ({
+      id: p.imageId,
+      seenAt: unix(p.uploadedAt),
+      url: encyclopediaImage(p.imageId),
+      byMe: true,
+      no: order.indexOf(p.imageId) + 1,
+      zoneName: areaName(areas, p.locationId),
+    })),
   }
 }
 
